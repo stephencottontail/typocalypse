@@ -1,0 +1,29 @@
+{
+  "name": "Protocol: Typocalypse",
+  "description": "A typing game built with Phaser 4",
+  "version": "0.1.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/stephencottontail/typocalypse"
+  },
+  "author": "Stephen Dickinson <stephencottontail@me.com>",
+  "license": "BSD-2-Clause",
+  "bugs": {
+    "url": "https://github.com/stephencottontail/typocalypse/issues"
+  },
+  "homepage": "https://github.com/stephencottontail/typocalypse#readme",
+  "scripts": {
+    "dev": "vite --config vite/config.dev.mjs",
+    "build": "vite build --config vite/config.prod.mjs"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.2",
+    "typescript-language-server": "^5.3.0",
+    "vite": "^6.3.1"
+  },
+  "dependencies": {
+    "phaser": "4.0.0",
+    "terser": "^5.39.0"
+  }
+}
+

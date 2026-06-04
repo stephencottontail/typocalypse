@@ -1,0 +1,15 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Build artifacts
+node_modules
+dist
+dist-ssr
+*.local
+
+# Editor directories and files
+*.swp
+.DS_Store
+
