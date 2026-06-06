@@ -33,6 +33,11 @@ export class Preloader extends Scene
         this.load.setPath('assets');
 
         this.load.image('logo', 'logo.png');
+		this.load.image('tiles', 'tiles.png');
+		this.load.spritesheet('sprites', 'dungeonmode-sprites.png', {
+			frameWidth: 8,
+			frameHeight: 8
+		});
     }
 
     create ()
@@ -44,3 +49,4 @@ export class Preloader extends Scene
         this.scene.start('MainMenu');
     }
 }
+
