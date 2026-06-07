@@ -2,31 +2,26 @@ import { Scene, GameObjects } from 'phaser';
 
 export class MainMenu extends Scene
 {
-    background: GameObjects.Image;
-    logo: GameObjects.Image;
-    title: GameObjects.Text;
+	title: GameObjects.Text;
 
-    constructor ()
-    {
-        super('MainMenu');
-    }
+	constructor ()
+	{
+		super('MainMenu');
+	}
 
-    create ()
-    {
-        this.background = this.add.image(512, 384, 'background');
+	create ()
+	{
+		const credits = 'This game includes the DINOFIVE font by mby, used under the\nCreative Commons Attribution 4.0 International License (CC-BY-4.0)\n- Original font: https://mby.itch.io/dinofive\n- License deed: https://creativecommons.org/licenses/by/4.0/deed.en\n- Modifications: None';
+		this.title = this.add.text(12, 40, credits, {
+			fontFamily: 'Arial Black', fontSize: 24, color: '#ffffff',
+			wordWrap: {
+				width: 400
+			}
+		}).setScale(0.25);
 
-        this.logo = this.add.image(512, 300, 'logo');
-
-        this.title = this.add.text(512, 460, 'Main Menu', {
-            fontFamily: 'Arial Black', fontSize: 38, color: '#ffffff',
-            stroke: '#000000', strokeThickness: 8,
-            align: 'center'
-        }).setOrigin(0.5);
-
-        this.input.once('pointerdown', () => {
-
-            this.scene.start('Game');
-
-        });
-    }
+		this.input.once('pointerdown', () => {
+			this.scene.start('Game');
+		});
+	}
 }
+

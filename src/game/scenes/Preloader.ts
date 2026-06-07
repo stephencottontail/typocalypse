@@ -1,6 +1,6 @@
-import { Scene } from 'phaser';
+import * as Phaser from 'phaser';
 
-export class Preloader extends Scene
+export class Preloader extends Phaser.Scene
 {
 	constructor ()
 	{
@@ -37,6 +37,8 @@ export class Preloader extends Scene
 			frameWidth: 8,
 			frameHeight: 8
 		});
+
+		this.load.image('font', 'fonts/dinofive_font.png');
 	}
 
 	create ()
