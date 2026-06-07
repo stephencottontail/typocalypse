@@ -3,6 +3,7 @@ import { GameOver } from './scenes/GameOver';
 import { Game as MainGame } from './scenes/Game';
 import { MainMenu } from './scenes/MainMenu';
 import { Preloader } from './scenes/Preloader';
+import { W, H } from '../constants/measurements';
 import * as Phaser from 'phaser';
 import { GridEngine } from 'grid-engine';
 
@@ -10,8 +11,8 @@ import { GridEngine } from 'grid-engine';
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
-    width: 30 * 8,
-    height: 16 * 8,
+    width: W * 8,
+    height: H * 8,
     parent: 'game-container',
     backgroundColor: '#028af8',
 	pixelArt: true,

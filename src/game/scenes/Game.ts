@@ -1,11 +1,13 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
+import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
+import { buildUI } from '../../utils/buildUI';
 
 export class Game extends Phaser.Scene
 {
+	private gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
 	background: Phaser.GameObjects.Image;
-	private gridEngine!: GridEngine;
 
 	constructor ()
 	{
@@ -19,14 +21,14 @@ export class Game extends Phaser.Scene
 
 		const map_config: Phaser.Types.Tilemaps.TilemapConfig = {
 			key: 'map',
-			data: [[179, 179], [179, 179]],
-			width: 2,
-			height: 2,
-			tileWidth: 8,
-			tileHeight: 8
+			data: buildUI(),
+			width: W,
+			height: H,
+			tileWidth: TILE_W,
+			tileHeight: TILE_H
 		};
 		const map: Phaser.Tilemaps.Tilemap = this.make.tilemap(map_config);
-		map.addTilesetImage('battlefield', 'sprites', 8, 8);
+		map.addTilesetImage('battlefield', 'sprites', TILE_W, TILE_H);
 		map.createLayer('layer', 'battlefield', 0, 0);
 
 		const grid_config: GridEngineConfig = {
