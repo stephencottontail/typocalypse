@@ -1,9 +1,10 @@
-import * as _ from '../constants/boxDrawing';
 import * as Phaser from 'phaser';
+import * as _ from '../constants/boxDrawing';
+import { endpoints } from '../constants/positions';
 
 export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Vector2Like> => {
-	const endX: number = 19;
-	const endY: number = 7;
+	const endX: number = endpoints.end.x;
+	const endY: number = endpoints.end.y;
 	// Note: We need to offset the `y` value because `sequence` assumes
 	// the coordinates cover the entire grid, but `path` slots in 3 rows
 	// from the top. In other words, the 0th row of `path` is the 3rd row
@@ -12,8 +13,8 @@ export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Ve
 	// Carelessly assume the first step is always to the right
 	let delta: Phaser.Types.Math.Vector2Like = { x: 1, y: 0 }; 
 	let sequence = [];
-	let currentX: number = 3;
-	let currentY: number = 7;
+	let currentX: number = endpoints.begin.x;
+	let currentY: number = endpoints.begin.y;
 
 	while (!(currentX === endX && currentY === endY)) {
 		// start from constant beginning
@@ -24,15 +25,12 @@ export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Ve
 		// of it I will forget later.
 		switch (path[currentY - Y_OFFSET][currentX]) {
 			case _.C:
+			case _.I:
 				delta = { x: 1, y: 0 };
 				break;
 
 			case _.E:
 				delta = { x: 0, y: 1 };
-				break;
-
-			case _.I:
-				delta = { x: 1, y: 0 };
 				break;
 
 			case _.K:

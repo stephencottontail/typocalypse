@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
 import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
+import { prompt } from '../../constants/positions';
 import paths from '../../data/paths';
 import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
 import tileToWorldXY from '../../utils/tileToWorldXY';
@@ -54,11 +55,11 @@ export class Game extends Phaser.Scene
 		};
 		this.gridEngine.create(map, gridConfig);
 
-		const prompt = '# 1234567890123456788901234567890';
-		const coords = tileToWorldXY({ x: 1, y: 12 });
-		const text =this.add.bitmapText(coords.x, coords.y, 'five', prompt);
-		text.setTint(0xffffff)
-		text.setTintMode(Phaser.TintModes.FILL)
+		const promptText = '# 1234567890123456788901234567890';
+		const coords = tileToWorldXY(prompt);
+		const text =this.add.bitmapText(coords.x, coords.y, 'five', promptText);
+		text.setTint(0xffffff);
+		text.setTintMode(Phaser.TintModes.FILL);
 
 		this.camera = this.cameras.main;
 		this.camera.setBackgroundColor(0xffffff);
