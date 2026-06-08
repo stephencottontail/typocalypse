@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
 import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
-import buildUI from '../../utils/buildUI';
+import paths from '../../data/paths';
+import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
 import tileToWorldXY from '../../utils/tileToWorldXY';
 
 export class Game extends Phaser.Scene
@@ -31,31 +32,36 @@ export class Game extends Phaser.Scene
 		}
 		this.cache.bitmapFont.add('five', Phaser.GameObjects.RetroFont.Parse(this, config));
 
-		this.camera = this.cameras.main;
-		this.camera.setBackgroundColor(0xffffff);
-
-		const map_config: Phaser.Types.Tilemaps.TilemapConfig = {
+		const choice = Math.floor(Math.random() * Object.values(paths).length);
+		const pathData = paths[choice];
+		const mapData = returnMapData(pathData);
+		const mapSequence = returnPathSequence(pathData);
+		console.log(mapSequence);
+		const mapConfig: Phaser.Types.Tilemaps.TilemapConfig = {
 			key: 'map',
-			data: buildUI(),
+			data: mapData,
 			width: W,
 			height: H,
 			tileWidth: TILE_W,
 			tileHeight: TILE_H
 		};
-		const map: Phaser.Tilemaps.Tilemap = this.make.tilemap(map_config);
+		const map: Phaser.Tilemaps.Tilemap = this.make.tilemap(mapConfig);
 		map.addTilesetImage('battlefield', 'sprites', TILE_W, TILE_H);
 		map.createLayer('layer', 'battlefield', 0, 0);
 
-		const grid_config: GridEngineConfig = {
+		const gridConfig: GridEngineConfig = {
 			characters: []
 		};
-		this.gridEngine.create(map, grid_config);
+		this.gridEngine.create(map, gridConfig);
 
 		const prompt = '# 1234567890123456788901234567890';
 		const coords = tileToWorldXY({ x: 1, y: 12 });
 		const text =this.add.bitmapText(coords.x, coords.y, 'five', prompt);
 		text.setTint(0xffffff)
-		text.setTintMode(Phaser.TintModes.FILL);
+		text.setTintMode(Phaser.TintModes.FILL)
+
+		this.camera = this.cameras.main;
+		this.camera.setBackgroundColor(0xffffff);
 	}
 }
 
