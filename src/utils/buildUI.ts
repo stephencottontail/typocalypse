@@ -5,7 +5,7 @@ const selectPath = (): number[][] => {
 	const choicesCount = Object.values(paths).length;
 	const choice = Math.floor(Math.random() * choicesCount);
 
-	return paths[choice];
+	return paths[choice].display;
 }
 
 const buildUI = (): number[][] => {
