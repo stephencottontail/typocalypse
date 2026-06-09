@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
+import WordGenerator from '../../classes/WordGenerator';
 import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
 import { prompt } from '../../constants/positions';
 import paths from '../../data/paths';
@@ -19,6 +20,9 @@ export class Game extends Phaser.Scene
 
 	create ()
 	{
+		const generator = new WordGenerator(this);
+		console.log(generator.getWords());
+
 		const config = {
 			image: 'font',
 			width: 5,
@@ -55,9 +59,10 @@ export class Game extends Phaser.Scene
 		};
 		this.gridEngine.create(map, gridConfig);
 
-		const promptText = '# 1234567890123456788901234567890';
+		const promptStart = '# ';
+		const promptText = promptStart + '1234567890123456788901234567890';
 		const coords = tileToWorldXY(prompt);
-		const text =this.add.bitmapText(coords.x, coords.y, 'five', promptText);
+		const text = this.add.bitmapText(coords.x, coords.y, 'five', promptText);
 		text.setTint(0xffffff);
 		text.setTintMode(Phaser.TintModes.FILL);
 
