@@ -1,7 +1,8 @@
 import * as Phaser from 'phaser';
 import wordList from '../data/t-words.json' with { type: 'json' }
 
-class WordGenerator {
+class WordGenerator
+{
 	scene: Phaser.Scene;
 	shuffled: string[];
 	count: number;

@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
+import Turret from '../../classes/Turret';
 import WordGenerator from '../../classes/WordGenerator';
 import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
 import { prompt } from '../../constants/positions';
@@ -12,6 +13,7 @@ export class Game extends Phaser.Scene
 	private gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
 	background: Phaser.GameObjects.Image;
+	generator: WordGenerator;
 
 	constructor ()
 	{
@@ -20,8 +22,11 @@ export class Game extends Phaser.Scene
 
 	create ()
 	{
-		const generator = new WordGenerator(this);
-		console.log(generator.getWords());
+		this.generator = new WordGenerator(this);
+		console.log(this.generator.getWords());
+
+		const turret = new Turret(this);
+		console.log(turret.scene.generator);
 
 		const config = {
 			image: 'font',

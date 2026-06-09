@@ -1,0 +1,51 @@
+import { Game } from '../game/scenes/Game';
+
+interface State<TArgs extends unknown[]> {
+	enter?(...args: TArgs): void;
+	exit?(...args: TArgs): void;
+}
+
+export type IdleStateMap = {
+	idle: [args?: unknown];
+}
+
+export type StateConstructor<TArgs extends unknown[]> = new () => State<TArgs>;
+
+export class Weapon<TStates extends Record<string, unknown[]>>
+{
+	private states: Map<keyof TStates, State<any>>;
+	private currentState?: State<any>;
+	scene: Game;
+
+	constructor (scene: Game)
+	{
+		this.scene = scene;
+		this.states = new Map();
+	}
+
+	addState<K extends keyof TStates> (name: K, StateClass: StateConstructor<TStates[K]>): void 
+	{
+		this.states.set(name, new StateClass());
+	}
+
+	changeState<K extends keyof TStates> (name: K, ...args: TStates[K]): void
+	{
+		const state = this.states.get(name);
+
+		if (!state) {
+			throw new Error(`Unknown state: ${String(name)}`);
+		}
+
+		this.currentState?.exit?.(...args);
+		state.enter?.(...args);
+
+		this.currentState = state;
+	}
+}
+
+export class IdleState implements State<[]>
+{
+	enter (args?: unknown) { console.log('entering idle', args) }
+	exit (args?: unknown) { console.log('leaving idle', args) }
+}
+
