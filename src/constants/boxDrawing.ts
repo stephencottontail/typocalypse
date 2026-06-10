@@ -16,6 +16,18 @@ import { getSpriteByPosition } from '../utils/getSpriteByPosition';
 // M: ENDPOINT
 
 export const _: number = 0;
+export const q: number = getSpriteByPosition([7, 1]);
+export const w: number = getSpriteByPosition([7, 7]);
+export const e: number = getSpriteByPosition([6, 5]);
+export const r: number = getSpriteByPosition([7, 2]);
+export const a: number = getSpriteByPosition([6, 1]);
+export const s: number = getSpriteByPosition([7, 3]);
+export const d: number = getSpriteByPosition([6, 4]);
+export const f: number = getSpriteByPosition([6, 6]);
+export const z: number = getSpriteByPosition([7, 10]);
+export const x: number = getSpriteByPosition([7, 8]);
+export const c: number = getSpriteByPosition([6, 3]);
+export const v: number = getSpriteByPosition([7, 6]);
 export const A: number = getSpriteByPosition([8, 0]);
 export const B: number = getSpriteByPosition([8, 1]);
 export const C: number = getSpriteByPosition([10, 3]);

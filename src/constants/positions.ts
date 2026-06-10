@@ -1,18 +1,18 @@
 import * as Phaser from 'phaser';
 
 export const towers: Record<string, Phaser.Types.Math.Vector2Like> = {
-	A: { x: 8, y: 4 },
-	B: { x: 10, y: 4 },
-	C: { x: 12, y: 4 },
-	D: { x: 14, y: 4 },
-	E: { x: 8, y: 6 },
-	F: { x: 10, y: 6 },
-	G: { x: 12, y: 6 },
-	H: { x: 14, y: 6 },
-	I: { x: 8, y: 8 },
-	J: { x: 10, y: 8 },
-	K: { x: 12, y: 8 },
-	L: { x: 14, y: 8 }
+	q: { x: 8, y: 4 },
+	w: { x: 10, y: 4 },
+	e: { x: 12, y: 4 },
+	r: { x: 14, y: 4 },
+	a: { x: 8, y: 6 },
+	s: { x: 10, y: 6 },
+	d: { x: 12, y: 6 },
+	f: { x: 14, y: 6 },
+	z: { x: 8, y: 8 },
+	x: { x: 10, y: 8 },
+	c: { x: 12, y: 8 },
+	v: { x: 14, y: 8 }
 }
 
 export const endpoints: Record<string, Phaser.Types.Math.Vector2Like> = {

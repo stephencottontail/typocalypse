@@ -4,6 +4,10 @@ import { prompt } from '../constants/positions';
 import { Game } from '../game/scenes/Game';
 import tileToWorldXY from '../utils/tileToWorldXY';
 
+export type DeployArgs = {
+	location: string;
+}
+
 class TypingManager extends Phaser.Plugins.ScenePlugin
 {
 	scene: Phaser.Scene;
@@ -40,14 +44,20 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 		this.display.setDepth(10000)
 	}
 
+	destroy ()
+	{
+		super.destroy();
+	}
+
 	updateDisplay ()
 	{
 		this.display.setText(`${this.typedText}${this.promptEnd}`);
 	}
 
-	destroy ()
+	resetDisplay ()
 	{
-		super.destroy();
+		this.typedText = `${this.promptStart}`;
+		this.updateDisplay();
 	}
 
 	handleKeyboardInput (event: KeyboardEvent)
@@ -72,13 +82,54 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 
 		// Enter
 		if (event.keyCode === 13) {
-			this.events.emit('word');
-			console.log(this.typedText.split(' '));
+			this.validateInput();
 			return;
 		}
 
 		this.typedText += event.key;
 		this.updateDisplay();
+	}
+
+	validateInput ()
+	{
+		const inputParts: string[] = this.typedText.toLowerCase().replace(/\u0020{2,}/g, '\u0020').split(' ');
+
+		switch (inputParts[1]) {
+			case 'deploy':
+				if (this.validDeploy(inputParts)) {
+					const deployArgs: DeployArgs = {
+						location: inputParts[3]
+					};
+					this.events.emit(`deploy-${inputParts[2]}`, deployArgs);
+				}
+
+				this.resetDisplay();
+				break;
+
+			case 'fire':
+				console.log('fire');
+				break;
+
+			default:
+				console.log('something');
+				break;
+		}
+	}
+
+	validDeploy (input: string[]): boolean
+	{
+		const validWeapons = ['turret'];
+		const validLocations = ['q', 'w', 'e', 'r', 'a', 's', 'd', 'f', 'z', 'x', 'c', 'v'];
+
+		if (typeof input[2] === undefined || ! validWeapons.includes(input[2])) {
+			return false;
+		}
+
+		if (typeof input[3] === undefined || ! validLocations.includes(input[3])) {
+			return false;
+		}
+
+		return true;
 	}
 }
 

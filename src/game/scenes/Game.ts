@@ -3,6 +3,7 @@ import { GridEngine, GridEngineConfig } from 'grid-engine';
 import Turret from '../../classes/Turret';
 import WordGenerator from '../../classes/WordGenerator';
 import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
+import { towers } from '../../constants/positions';
 import paths from '../../data/paths';
 import TypingManager from '../../plugins/TypingManager';
 import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
@@ -14,6 +15,7 @@ export class Game extends Phaser.Scene
 	private generator!: WordGenerator;
 	camera: Phaser.Cameras.Scene2D.Camera;
 	background: Phaser.GameObjects.Image;
+	typingEvents: Phaser.Events.EventEmitter;
 
 	constructor ()
 	{
@@ -24,7 +26,7 @@ export class Game extends Phaser.Scene
 	{
 		this.generator = new WordGenerator(this);
 
-		const turret = new Turret(this);
+		const turret = new Turret(this)
 		console.log(turret.scene.generator);
 
 		this.typingManager.create();
@@ -45,7 +47,15 @@ export class Game extends Phaser.Scene
 		const map: Phaser.Tilemaps.Tilemap = this.make.tilemap(mapConfig);
 		map.addTilesetImage('battlefield', 'sprites', TILE_W, TILE_H);
 		map.createLayer('layer', 'battlefield', 0, 0);
+		Object.values(towers).forEach((tower) => {
+			const tile = map.getTileAt(tower.x, tower.y);
 
+			if (tile !== null) {
+				tile.tint = 0x999999;
+			}
+		});
+
+		//const sprite = this.add.sprite(-100, -100, 'sprites', getSpriteByPosition([5, 4]));
 		const gridConfig: GridEngineConfig = {
 			characters: []
 		};
