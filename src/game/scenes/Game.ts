@@ -72,7 +72,7 @@ export class Game extends Phaser.Scene
 		text.setTintMode(Phaser.TintModes.FILL);
 
 		this.camera = this.cameras.main;
-		this.camera.setBackgroundColor(0xffffff);
+		this.camera.setBackgroundColor(0x000000);
 	}
 }
 
