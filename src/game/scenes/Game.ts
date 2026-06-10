@@ -14,6 +14,7 @@ export class Game extends Phaser.Scene
 	camera: Phaser.Cameras.Scene2D.Camera;
 	background: Phaser.GameObjects.Image;
 	generator: WordGenerator;
+	typedText: string;
 
 	constructor ()
 	{
@@ -64,15 +65,43 @@ export class Game extends Phaser.Scene
 		};
 		this.gridEngine.create(map, gridConfig);
 
-		const promptStart = '# ';
-		const promptText = promptStart + '1234567890123456788901234567890';
-		const coords = tileToWorldXY(prompt);
-		const text = this.add.bitmapText(coords.x, coords.y, 'five', promptText);
-		text.setTint(0xffffff);
-		text.setTintMode(Phaser.TintModes.FILL);
-
 		this.camera = this.cameras.main;
 		this.camera.setBackgroundColor(0x000000);
+
+		const promptStart = '# ';
+		this.typedText = `${promptStart}`;
+		const coords = tileToWorldXY(prompt);
+		const text = this.add.bitmapText(coords.x, coords.y, 'five', this.typedText);
+		text.setTint(0xffffff);
+		text.setTintMode(Phaser.TintModes.FILL);
+		this.input.keyboard?.on('keydown', (event: KeyboardEvent): void => {
+			if (event.repeat) {
+				return;
+			}
+
+			// Shift, Ctrl, Opt, Meta
+			if (event.keyCode === 16 || event.keyCode === 17 || event.keyCode === 18 || event.keyCode === 91) {
+				return;
+			}
+
+			// Backspace
+			if (event.keyCode === 8) {
+				if (this.typedText.length > 2) {
+					this.typedText = this.typedText.slice(0, -1);
+					text.setText(this.typedText);
+				}
+				return;
+			}
+
+			// Enter
+			if (event.keyCode === 13) {
+				console.log(this.typedText.split(' '));
+				return;
+			}
+
+			this.typedText += event.key;
+			text.setText(this.typedText);
+		});
 	}
 }
 
