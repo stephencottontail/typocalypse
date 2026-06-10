@@ -39,6 +39,20 @@ export class Preloader extends Phaser.Scene
 		});
 
 		this.load.image('font', 'fonts/dinofive_font.png');
+		this.load.on('complete', () => {
+			this.cache.bitmapFont.add('five', Phaser.GameObjects.RetroFont.Parse(this, {
+				image: 'font',
+				width: 5,
+				height: 6,
+				chars: Phaser.GameObjects.RetroFont.TEXT_SET1,
+				charsPerRow: 16,
+				'offset.x': 0,
+				'offset.y': 12,
+				'spacing.x': 0,
+				'spacing.y': 0,
+				lineSpacing: 0
+			}));
+		});
 	}
 
 	create ()

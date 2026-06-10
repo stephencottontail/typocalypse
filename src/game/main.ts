@@ -3,9 +3,9 @@ import { GameOver } from './scenes/GameOver';
 import { Game as MainGame } from './scenes/Game';
 import { MainMenu } from './scenes/MainMenu';
 import { Preloader } from './scenes/Preloader';
-import { W } from '../constants/measurements';
 import * as Phaser from 'phaser';
 import { GridEngine } from 'grid-engine';
+import TypingManager from '../plugins/TypingManager';
 
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
@@ -18,6 +18,11 @@ const config: Phaser.Types.Core.GameConfig = {
 	pixelArt: true,
 	plugins: {
 		scene: [
+			{
+				key: 'typingManager',
+				plugin: TypingManager,
+				mapping: 'typingManager'
+			},
 			{
 				key: 'gridEngine',
 				plugin: GridEngine,
