@@ -1,16 +1,30 @@
 import * as Phaser from 'phaser';
 import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
-import { type State, type DockedStateMap, DockedState, Weapon } from './Weapon';
+import { type State, DockedState, Weapon } from './Weapon';
 import { towers } from '../constants/positions';
 import { type DeployArgs } from '../plugins/TypingManager';
 
-type TurretStateMap = DockedStateMap & {
-	deployed: [[scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container], [], []];
-	firing: [[ammo: number, args?: unknown], [], []];
+class DeployedState implements State
+{
+	enter (scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container) {
+		scene.gridEngine.addCharacter({
+			id: 'turret',
+			container: sprite,
+			startPosition: location,
+			offsetX: -16,
+			offsetY: -8
+		});
+	}
+	exit () {}
 }
 
-class Turret extends Weapon<TurretStateMap> 
+type TurretStates = {
+	docked: typeof DockedState;
+	deployed: typeof DeployedState;
+};
+
+class Turret extends Weapon<TurretStates> 
 {
 	sprite: Phaser.GameObjects.Container;
 
@@ -20,7 +34,7 @@ class Turret extends Weapon<TurretStateMap>
 
 		this.addState('docked', DockedState);
 		this.addState('deployed', DeployedState);
-		this.changeState('docked', []);
+		this.changeState('docked', [], []);
 
 		const sprite = this.scene.add.sprite(16, 8, 'sprites', frame).setOrigin(0);
 		const targetingRange = this.scene.add.rectangle(0, 0, 32, 24, this.color, 0.55).setOrigin(0);
@@ -34,20 +48,6 @@ class Turret extends Weapon<TurretStateMap>
 			this.changeState('deployed', [this.scene, towers[input.location], this.sprite], []);
 		});
 	}
-}
-
-class DeployedState implements State<[Game, Phaser.Types.Math.Vector2Like, Phaser.GameObjects.Container], []>
-{
-	enter (scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container) {
-		scene.gridEngine.addCharacter({
-			id: 'turret',
-			container: sprite,
-			startPosition: location,
-			offsetX: -16,
-			offsetY: -8
-		});
-	}
-	exit () {}
 }
 
 export default Turret;

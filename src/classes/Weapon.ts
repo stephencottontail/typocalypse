@@ -1,17 +1,26 @@
 import { Game } from '../game/scenes/Game';
 
-export interface State<E extends unknown[], X extends unknown[] = [], U extends unknown[] = []> {
-	enter(...args: E): void;
-	exit?(...args: X): void;
-	update?(...args: U): void;
+export interface State {
+	enter(...args: any[]): void;
+	exit?(...args: any[]): void;
+	update?(...args: any[]): void;
 }
 
-export type StateConstructor<E extends unknown[], X extends unknown[] = [], U extends unknown[] = []> = new () => State<E, X, U>;
+type EnterArgs<T extends State> = Parameters<T['enter']>;
+type ExitArgs<T extends State> = T['exit'] extends (...args: infer A) => any ? A : [];
+type UpdateArgs<T extends State> = T['update'] extends (...args: infer A) => any ? A : [];
 
-export class Weapon<TStates extends Record<string, [unknown[], unknown[], unknown[]]>>
+type StateCtor = new () => State;
+
+export class DockedState implements State
 {
-	private states: Map<keyof TStates, State<unknown[], unknown[]>>;
-	private currentState?: State<unknown[], unknown[]>;
+	enter () { console.log('entering idle') }
+}
+
+export class Weapon<TStates extends Record<string, StateCtor>>
+{
+	private states = new Map<keyof TStates, State>;
+	private currentState?: State;
 	scene: Game;
 	color: number;
 	frame: number;
@@ -24,32 +33,29 @@ export class Weapon<TStates extends Record<string, [unknown[], unknown[], unknow
 		this.states = new Map();
 	}
 
-	addState<K extends keyof TStates> (name: K, StateClass: StateConstructor<TStates[K][0], TStates[K][1], TStates[K][2]>): void 
+	addState<K extends keyof TStates> (name: K, StateClass: TStates[K])
 	{
 		this.states.set(name, new StateClass());
 	}
 
-	changeState<K extends keyof TStates> (name: K, enter: TStates[K][0], exit: TStates[K][1] = []): void
+	changeState<K extends keyof TStates> (name: K, enter: EnterArgs<InstanceType<TStates[K]>>, exit: ExitArgs<InstanceType<TStates[K]>>)
 	{
-		const state = this.states.get(name);
+		const state = this.states.get(name) as
+			| InstanceType<TStates[K]>
+			| undefined;
 
 		if (!state) {
 			throw new Error(`Unknown state: ${String(name)}`);
 		}
 
-		this.currentState?.exit?.(...exit);
-		state.enter?.(...enter);
-
+		this.currentState?.exit?.(...(exit ?? []));
+		state.enter(...enter);
 		this.currentState = state;
 	}
-}
 
-export type DockedStateMap = {
-	docked: [[], [], []]; 
-}
-
-export class DockedState implements State<unknown[]>
-{
-	enter (args?: unknown) { console.log('entering idle', args) }
+	update<K extends keyof TStates> (update: UpdateArgs<InstanceType<TStates[K]>>)
+	{
+		this.currentState?.update?.(...(update ?? []));
+	}
 }
 
