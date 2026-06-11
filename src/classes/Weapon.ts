@@ -5,8 +5,8 @@ export interface State<TArgs extends unknown[]> {
 	exit?(...args: TArgs): void;
 }
 
-export type IdleStateMap = {
-	idle: [args?: unknown];
+export type DockedStateMap = {
+	docked: [args?: unknown];
 }
 
 export type StateConstructor<TArgs extends unknown[]> = new () => State<TArgs>;
@@ -47,7 +47,7 @@ export class Weapon<TStates extends Record<string, unknown[]>>
 	}
 }
 
-export class IdleState implements State<[]>
+export class DockedState implements State<[]>
 {
 	enter (args?: unknown) { console.log('entering idle', args) }
 	exit () { console.log('leaving idle') }

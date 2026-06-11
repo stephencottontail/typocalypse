@@ -1,11 +1,11 @@
 import * as Phaser from 'phaser';
 import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
-import { type State, type IdleStateMap, IdleState, Weapon } from './Weapon';
+import { type State, type DockedStateMap, DockedState, Weapon } from './Weapon';
 import { towers } from '../constants/positions';
 import { type DeployArgs } from '../plugins/TypingManager';
 
-type TurretStateMap = IdleStateMap & {
+type TurretStateMap = DockedStateMap & {
 	deployed: [scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container];
 	firing: [ammo: number, args?: unknown];
 }
@@ -18,9 +18,9 @@ class Turret extends Weapon<TurretStateMap>
 	{
 		super(scene, color, frame);
 
-		this.addState('idle', IdleState);
+		this.addState('docked', DockedState);
 		this.addState('deployed', DeployedState);
-		this.changeState('idle');
+		this.changeState('docked');
 
 		const sprite = this.scene.add.sprite(16, 8, 'sprites', frame).setOrigin(0);
 		const targetingRange = this.scene.add.rectangle(0, 0, 32, 24, this.color, 0.55).setOrigin(0);
