@@ -1,7 +1,7 @@
 import { Game } from '../game/scenes/Game';
 
-export interface State<Enter extends unknown[], Exit extends unknown[]> {
-	enter?(...args: Enter): void;
+export interface State<Enter extends unknown[], Exit extends unknown[] = []> {
+	enter(...args: Enter): void;
 	exit?(...args: Exit): void;
 }
 
@@ -13,8 +13,8 @@ export type StateConstructor<Enter extends unknown[], Exit extends unknown[]> = 
 
 export class Weapon<TStates extends Record<string, [unknown[], unknown[]]>>
 {
-	private states: Map<keyof TStates, State<any, any>>;
-	private currentState?: State<any, any>;
+	private states: Map<keyof TStates, State<unknown[], unknown[]>>;
+	private currentState?: State<unknown[], unknown[]>;
 	scene: Game;
 	color: number;
 	frame: number;
@@ -32,7 +32,7 @@ export class Weapon<TStates extends Record<string, [unknown[], unknown[]]>>
 		this.states.set(name, new StateClass());
 	}
 
-	changeState<K extends keyof TStates> (name: K, ...args: TStates[K]): void
+	changeState<K extends keyof TStates> (name: K, enter: TStates[K][0], exit: TStates[K][1]): void
 	{
 		const state = this.states.get(name);
 
@@ -40,8 +40,8 @@ export class Weapon<TStates extends Record<string, [unknown[], unknown[]]>>
 			throw new Error(`Unknown state: ${String(name)}`);
 		}
 
-		this.currentState?.exit?.(...args);
-		state.enter?.(...args);
+		this.currentState?.exit?.(...exit);
+		state.enter?.(...enter);
 
 		this.currentState = state;
 	}
