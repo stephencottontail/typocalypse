@@ -1,20 +1,20 @@
 import { Game } from '../game/scenes/Game';
 
-export interface State<TArgs extends unknown[]> {
-	enter?(...args: TArgs): void;
-	exit?(...args: TArgs): void;
+export interface State<Enter extends unknown[], Exit extends unknown[]> {
+	enter?(...args: Enter): void;
+	exit?(...args: Exit): void;
 }
 
 export type DockedStateMap = {
-	docked: [args?: unknown];
+	docked: [[], []];
 }
 
-export type StateConstructor<TArgs extends unknown[]> = new () => State<TArgs>;
+export type StateConstructor<Enter extends unknown[], Exit extends unknown[]> = new () => State<Enter, Exit>;
 
-export class Weapon<TStates extends Record<string, unknown[]>>
+export class Weapon<TStates extends Record<string, [unknown[], unknown[]]>>
 {
-	private states: Map<keyof TStates, State<any>>;
-	private currentState?: State<any>;
+	private states: Map<keyof TStates, State<any, any>>;
+	private currentState?: State<any, any>;
 	scene: Game;
 	color: number;
 	frame: number;
@@ -27,7 +27,7 @@ export class Weapon<TStates extends Record<string, unknown[]>>
 		this.states = new Map();
 	}
 
-	addState<K extends keyof TStates> (name: K, StateClass: StateConstructor<TStates[K]>): void 
+	addState<K extends keyof TStates> (name: K, StateClass: StateConstructor<TStates[K][0], TStates[K][1]>): void 
 	{
 		this.states.set(name, new StateClass());
 	}
@@ -47,7 +47,7 @@ export class Weapon<TStates extends Record<string, unknown[]>>
 	}
 }
 
-export class DockedState implements State<[]>
+export class DockedState implements State<unknown[], []>
 {
 	enter (args?: unknown) { console.log('entering idle', args) }
 	exit () { console.log('leaving idle') }

@@ -6,8 +6,8 @@ import { towers } from '../constants/positions';
 import { type DeployArgs } from '../plugins/TypingManager';
 
 type TurretStateMap = DockedStateMap & {
-	deployed: [scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container];
-	firing: [ammo: number, args?: unknown];
+	deployed: [[scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container], []];
+	firing: [[ammo: number, args?: unknown], []];
 }
 
 class Turret extends Weapon<TurretStateMap> 
@@ -20,7 +20,7 @@ class Turret extends Weapon<TurretStateMap>
 
 		this.addState('docked', DockedState);
 		this.addState('deployed', DeployedState);
-		this.changeState('docked');
+		this.changeState('docked', [], []);
 
 		const sprite = this.scene.add.sprite(16, 8, 'sprites', frame).setOrigin(0);
 		const targetingRange = this.scene.add.rectangle(0, 0, 32, 24, this.color, 0.55).setOrigin(0);
@@ -31,12 +31,12 @@ class Turret extends Weapon<TurretStateMap>
 			const y = towers[input.location].y;
 			console.log(`turret deploying to ${x}, ${y}`);
 
-			this.changeState('deployed', this.scene, towers[input.location], this.sprite);
+			this.changeState('deployed', [this.scene, towers[input.location], this.sprite], []);
 		});
 	}
 }
 
-class DeployedState implements State<[Game, Phaser.Types.Math.Vector2Like, Phaser.GameObjects.Container]>
+class DeployedState implements State<[Game, Phaser.Types.Math.Vector2Like, Phaser.GameObjects.Container], []>
 {
 	enter (scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container) {
 		scene.gridEngine.addCharacter({
