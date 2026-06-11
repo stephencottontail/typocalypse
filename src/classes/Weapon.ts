@@ -20,7 +20,7 @@ export class DockedState implements State
 export class Weapon<TStates extends Record<string, StateCtor>>
 {
 	private states = new Map<keyof TStates, State>;
-	private currentState?: State;
+	currentState?: State;
 	scene: Game;
 	color: number;
 	frame: number;

@@ -16,7 +16,7 @@ class DeployedState implements State
 			offsetY: -8
 		});
 	}
-	exit () {}
+	update () { console.log('turret updating') }
 }
 
 type TurretStates = {

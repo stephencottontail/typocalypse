@@ -15,28 +15,97 @@ export class Game extends Phaser.Scene
 	private generator!: WordGenerator;
 	gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
-	background: Phaser.GameObjects.Image;
-	typingEvents: Phaser.Events.EventEmitter;
+	pathData: number[][];
+	turret: Turret;
+	tickRate: number;
+	tickAccumulator: number;
+	ticks: number;
+	sprites: { geId: string, sprite: Phaser.GameObjects.Sprite, position: number}[];
 
 	constructor ()
 	{
 		super('Game');
 	}
 
+	doTick ()
+	{
+		this.ticks++;
+
+		const mapSequence = returnPathSequence(this.pathData);
+
+		if (this.ticks === 1) {
+		//if (this.ticks % 13 === 0 || this.ticks === 2) {
+			for (let i = 0; i < 4; i++) {
+				this.gridEngine.addCharacter({
+					id: this.sprites[i].geId,
+					labels: ['enemy'],
+					sprite: this.sprites[i].sprite,
+					startPosition: mapSequence[this.sprites[i].position]
+				});
+			}
+		}
+
+		if (this.ticks % 1 === 0 && this.sprites.length !== 0) {
+			outer: for (let j = 3; j >= 0; j--) {
+				this.sprites[j].position = this.sprites[j].position + 1;
+
+				if (this.sprites[j].position == mapSequence.length - 1) {
+					console.log('reached the base, that\'s a 50 DKP minus');
+					for (let k = 3; k >= 0; k--) {
+						this.gridEngine.removeCharacter(this.sprites[k].geId);
+						this.sprites[k].sprite.destroy();
+					}
+					this.sprites = [];
+					break outer;
+				} else {
+					this.gridEngine.setPosition(this.sprites[j].geId, mapSequence[this.sprites[j].position]);
+				}
+			}
+		}
+
+		if (this.turret.currentState !== undefined && this.turret.currentState.update) {
+			this.turret.currentState.update();
+		} else {
+			console.log('current state of turret has no update method');
+		}
+	}
+
 	create ()
 	{
+		this.sprites = [
+			{
+				geId: 'enemy_0',
+				sprite: this.add.sprite(0, 0, 'sprites', getSpriteByPosition([6, 2])),
+				position: 0
+			},
+			{ 
+				geId: 'enemy_1',
+				sprite: this.add.sprite(0, 0, 'sprites', getSpriteByPosition([6, 2])),
+				position: 1
+			},
+			{
+				geId: 'enemy_2',
+				sprite: this.add.sprite(0, 0, 'sprites', getSpriteByPosition([6, 2])),
+				position: 2
+			},
+			{
+				geId: 'enemy_3',
+				sprite: this.add.sprite(0, 0, 'sprites', getSpriteByPosition([6, 2])),
+				position: 3
+			}
+		];
+		this.tickRate = 600;
+		this.tickAccumulator = 0;
+		this.ticks = 0;
 		this.generator = new WordGenerator(this);
 
-		const turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
-		console.log(turret.scene.generator);
+		this.turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
 
 		this.typingManager.create();
 
 		const choice = Math.floor(Math.random() * Object.values(paths).length);
-		const pathData = paths[choice];
-		const mapData = returnMapData(pathData);
-		const mapSequence = returnPathSequence(pathData);
-		console.log(mapSequence);
+		this.pathData = paths[choice];
+		const mapData = returnMapData(this.pathData);
 		const mapConfig: Phaser.Types.Tilemaps.TilemapConfig = {
 			key: 'map',
 			data: mapData,
@@ -64,6 +133,16 @@ export class Game extends Phaser.Scene
 
 		this.camera = this.cameras.main;
 		this.camera.setBackgroundColor(0x000000);
+	}
+
+	update (_time: number, delta: number)
+	{
+		this.tickAccumulator += delta;
+
+		while (this.tickAccumulator >= this.tickRate) {
+			this.tickAccumulator -= this.tickRate;
+			this.doTick();
+		}
 	}
 }
 
