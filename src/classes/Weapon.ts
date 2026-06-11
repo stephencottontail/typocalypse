@@ -1,6 +1,6 @@
 import { Game } from '../game/scenes/Game';
 
-interface State<TArgs extends unknown[]> {
+export interface State<TArgs extends unknown[]> {
 	enter?(...args: TArgs): void;
 	exit?(...args: TArgs): void;
 }
@@ -16,10 +16,14 @@ export class Weapon<TStates extends Record<string, unknown[]>>
 	private states: Map<keyof TStates, State<any>>;
 	private currentState?: State<any>;
 	scene: Game;
+	color: number;
+	frame: number;
 
-	constructor (scene: Game)
+	constructor (scene: Game, color: number, frame = 1)
 	{
 		this.scene = scene;
+		this.color = color;
+		this.frame = frame;
 		this.states = new Map();
 	}
 
@@ -46,6 +50,6 @@ export class Weapon<TStates extends Record<string, unknown[]>>
 export class IdleState implements State<[]>
 {
 	enter (args?: unknown) { console.log('entering idle', args) }
-	exit (args?: unknown) { console.log('leaving idle', args) }
+	exit () { console.log('leaving idle') }
 }
 

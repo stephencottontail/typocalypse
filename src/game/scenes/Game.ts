@@ -7,12 +7,13 @@ import { towers } from '../../constants/positions';
 import paths from '../../data/paths';
 import TypingManager from '../../plugins/TypingManager';
 import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
+import { getSpriteByPosition } from '../../utils/getSpriteByPosition';
 
 export class Game extends Phaser.Scene
 {
-	private gridEngine!: GridEngine;
 	private typingManager: TypingManager;
 	private generator!: WordGenerator;
+	gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
 	background: Phaser.GameObjects.Image;
 	typingEvents: Phaser.Events.EventEmitter;
@@ -26,7 +27,7 @@ export class Game extends Phaser.Scene
 	{
 		this.generator = new WordGenerator(this);
 
-		const turret = new Turret(this)
+		const turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
 		console.log(turret.scene.generator);
 
 		this.typingManager.create();
