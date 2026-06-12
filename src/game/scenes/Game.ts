@@ -6,6 +6,7 @@ import * as Health from '../../constants/health';
 import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
 import { towers } from '../../constants/positions';
 import paths from '../../data/paths';
+import EnemyManager from '../../plugins/EnemyManager';
 import TypingManager from '../../plugins/TypingManager';
 import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
 import { getSpriteByPosition } from '../../utils/getSpriteByPosition';
@@ -19,6 +20,7 @@ type EnemyRecord = {
 export class Game extends Phaser.Scene
 {
 	private typingManager: TypingManager;
+	enemyManager: EnemyManager;
 	generator!: WordGenerator;
 	gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
@@ -29,6 +31,7 @@ export class Game extends Phaser.Scene
 	ticks: number;
 	sprites: Record<string, EnemyRecord>;
 	temp: boolean;
+	mapSequence: Phaser.Types.Math.Vector2Like[];
 
 	constructor ()
 	{
@@ -39,31 +42,16 @@ export class Game extends Phaser.Scene
 	{
 		this.ticks++;
 
-		// TODO: make this property of class
-		const mapSequence = returnPathSequence(this.pathData);
+		this.mapSequence = returnPathSequence(this.pathData);
 
 		// enemy spawning
 		if (this.ticks === 1) {
-			this.gridEngine.addCharacter({
-				id: 'blinky',
-				labels: ['enemy'],
-				sprite: this.sprites['blinky'].sprite,
-				startPosition: mapSequence[this.sprites['blinky'].progress]
-			});
+			this.enemyManager.spawn();
 		}
 
 		if (this.ticks % 1 === 0 && this.temp) {
-			this.sprites['blinky'].progress += 1;
-			
-			if (this.sprites['blinky'].progress == mapSequence.length - 1) {
-				console.log('reached the base, that\'s a 50 DKP minus');
-				this.gridEngine.removeCharacter('blinky');
-				this.sprites['blinky'].sprite.destroy();
-				this.temp = false;
-			} else {
-				this.gridEngine.setPosition('blinky', mapSequence[this.sprites['blinky'].progress]);
-			}
-		}
+			this.enemyManager.move('blinky');
+		}			
 
 		// turrets
 		if (this.turret.currentState !== undefined && this.turret.currentState.update) {
@@ -83,7 +71,7 @@ export class Game extends Phaser.Scene
 				health: 5
 			}
 		};
-		this.tickRate = 1200;
+		this.tickRate = 600;
 		this.tickAccumulator = 0;
 		this.ticks = 0;
 		this.generator = new WordGenerator(this);
@@ -92,6 +80,7 @@ export class Game extends Phaser.Scene
 		this.primary = new Primary(this);
 
 		this.typingManager.create();
+		this.enemyManager.create();
 
 		const choice = Math.floor(Math.random() * Object.values(paths).length);
 		this.pathData = paths[choice];

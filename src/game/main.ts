@@ -5,6 +5,7 @@ import { MainMenu } from './scenes/MainMenu';
 import { Preloader } from './scenes/Preloader';
 import * as Phaser from 'phaser';
 import { GridEngine } from 'grid-engine';
+import EnemyManager from '../plugins/EnemyManager';
 import TypingManager from '../plugins/TypingManager';
 
 //  Find out more information about the Game Config at:
@@ -18,6 +19,11 @@ const config: Phaser.Types.Core.GameConfig = {
 	pixelArt: true,
 	plugins: {
 		scene: [
+			{
+				key: 'enemyManager',
+				plugin: EnemyManager,
+				mapping: 'enemyManager'
+			},
 			{
 				key: 'typingManager',
 				plugin: TypingManager,
