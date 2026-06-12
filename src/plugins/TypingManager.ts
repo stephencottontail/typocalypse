@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { EventBus } from '../classes/EventBus';
-import { prompt } from '../constants/positions';
+import { prompt, primary } from '../constants/positions';
 import { Game } from '../game/scenes/Game';
 import tileToWorldXY from '../utils/tileToWorldXY';
 
@@ -16,6 +16,9 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 	promptEnd: string;
 	typedText: string;
 	display: Phaser.GameObjects.BitmapText;
+	primary: Phaser.GameObjects.BitmapText;
+	primaryWords: string[];
+	counter: number;
 
 	constructor (scene: Game, pluginManager: Phaser.Plugins.PluginManager, pluginKey: string)
 	{
@@ -32,16 +35,26 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 
 	create ()
 	{
+		const scene = this.scene as Game;
 		const coords = tileToWorldXY(prompt);
+		const primaryCoords = tileToWorldXY(primary);
+
+		this.counter = 0;
 
 		this.promptStart = '# ';
 		this.promptEnd = '_';
 		this.typedText = `${this.promptStart}`;
-		this.display = this.scene.add.bitmapText(coords.x, coords.y, 'five');
+		this.display = scene.add.bitmapText(coords.x, coords.y, 'five');
 		this.updateDisplay();
 		this.display.setTint(0xffffff);
 		this.display.setTintMode(Phaser.TintModes.FILL);
 		this.display.setDepth(10000)
+
+		this.primaryWords = scene.generator.getWords();
+		this.primary = scene.add.bitmapText(primaryCoords.x, primaryCoords.y, 'five', this.primaryWords.join('\n'));
+		this.primary.setTint(0xffffff);
+		this.primary.setTintMode(Phaser.TintModes.FILL);
+		this.primary.setDepth(10000)
 	}
 
 	destroy ()
@@ -111,9 +124,24 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 				break;
 
 			default:
-				console.log('something');
+				// attempt to parse something unknown as a weapon
+				// command
+				if (this.validWeaponCommand(inputParts)) {
+					this.events.emit(`primary-shot`);
+					this.counter++;
+				}
+				this.resetDisplay();
 				break;
 		}
+	}
+
+	validWeaponCommand (input: string[]): boolean
+	{
+		if (input[1] === this.primaryWords[this.counter]) {
+			return true;
+		}
+
+		return false;
 	}
 
 	validDeploy (input: string[]): boolean

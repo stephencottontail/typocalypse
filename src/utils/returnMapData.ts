@@ -57,13 +57,13 @@ export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Ve
 
 export const returnMapData = (path: number[][]): number[][] => {
 	return [
-		[...topBar(23), ...spacer(17)],
-		[...middle(23), ...spacer(17)],
-		[...middle(23), ...spacer(17)],
+		[...topBar(23), ...spacer(1), ...topBar(16)],
+		[...middle(23), ...spacer(1), ...middle(16)],
+		[...middle(23), ...spacer(1), ...middle(16)],
 		...path,
-		[...middle(23), ...spacer(17)],
-		[...middle(23), ...spacer(17)],
-		[...bottomBar(23), ...spacer(17)],
+		[...middle(23), ...spacer(1), ...middle(16)],
+		[...middle(23), ...spacer(1), ...middle(16)],
+		[...bottomBar(23), ...spacer(1), ...bottomBar(16)],
 		[...topBar(40)],
 		[...middle(40)],
 		[...middle(40)],

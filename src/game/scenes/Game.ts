@@ -12,7 +12,7 @@ import { getSpriteByPosition } from '../../utils/getSpriteByPosition';
 export class Game extends Phaser.Scene
 {
 	private typingManager: TypingManager;
-	private generator!: WordGenerator;
+	generator!: WordGenerator;
 	gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
 	pathData: number[][];
@@ -33,6 +33,7 @@ export class Game extends Phaser.Scene
 
 		const mapSequence = returnPathSequence(this.pathData);
 
+		// enemy spawning
 		if (this.ticks === 1) {
 		//if (this.ticks % 13 === 0 || this.ticks === 2) {
 			for (let i = 0; i < 4; i++) {
@@ -63,6 +64,7 @@ export class Game extends Phaser.Scene
 			}
 		}
 
+		// turrets
 		if (this.turret.currentState !== undefined && this.turret.currentState.update) {
 			this.turret.currentState.update();
 		} else {
@@ -94,7 +96,7 @@ export class Game extends Phaser.Scene
 				position: 3
 			}
 		];
-		this.tickRate = 600;
+		this.tickRate = 1100;
 		this.tickAccumulator = 0;
 		this.ticks = 0;
 		this.generator = new WordGenerator(this);
