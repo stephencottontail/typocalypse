@@ -2,12 +2,19 @@ import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
 import Turret from '../../classes/Turret';
 import WordGenerator from '../../classes/WordGenerator';
+import * as Health from '../../constants/health';
 import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
 import { towers } from '../../constants/positions';
 import paths from '../../data/paths';
 import TypingManager from '../../plugins/TypingManager';
 import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
 import { getSpriteByPosition } from '../../utils/getSpriteByPosition';
+
+type EnemyRecord = {
+	sprite: Phaser.GameObjects.Sprite;
+	progress: number;
+	health: number;
+}
 
 export class Game extends Phaser.Scene
 {
@@ -20,7 +27,8 @@ export class Game extends Phaser.Scene
 	tickRate: number;
 	tickAccumulator: number;
 	ticks: number;
-	sprites: { geId: string, sprite: Phaser.GameObjects.Sprite, position: number}[];
+	sprites: Record<string, EnemyRecord>;
+	temp: boolean;
 
 	constructor ()
 	{
@@ -31,36 +39,29 @@ export class Game extends Phaser.Scene
 	{
 		this.ticks++;
 
+		// TODO: make this property of class
 		const mapSequence = returnPathSequence(this.pathData);
 
 		// enemy spawning
 		if (this.ticks === 1) {
-		//if (this.ticks % 13 === 0 || this.ticks === 2) {
-			for (let i = 0; i < 4; i++) {
-				this.gridEngine.addCharacter({
-					id: this.sprites[i].geId,
-					labels: ['enemy'],
-					sprite: this.sprites[i].sprite,
-					startPosition: mapSequence[this.sprites[i].position]
-				});
-			}
+			this.gridEngine.addCharacter({
+				id: 'blinky',
+				labels: ['enemy'],
+				sprite: this.sprites['blinky'].sprite,
+				startPosition: mapSequence[this.sprites['blinky'].progress]
+			});
 		}
 
-		if (this.ticks % 1 === 0 && this.sprites.length !== 0) {
-			outer: for (let j = 3; j >= 0; j--) {
-				this.sprites[j].position = this.sprites[j].position + 1;
-
-				if (this.sprites[j].position == mapSequence.length - 1) {
-					console.log('reached the base, that\'s a 50 DKP minus');
-					for (let k = 3; k >= 0; k--) {
-						this.gridEngine.removeCharacter(this.sprites[k].geId);
-						this.sprites[k].sprite.destroy();
-					}
-					this.sprites = [];
-					break outer;
-				} else {
-					this.gridEngine.setPosition(this.sprites[j].geId, mapSequence[this.sprites[j].position]);
-				}
+		if (this.ticks % 1 === 0 && this.temp) {
+			this.sprites['blinky'].progress += 1;
+			
+			if (this.sprites['blinky'].progress == mapSequence.length - 1) {
+				console.log('reached the base, that\'s a 50 DKP minus');
+				this.gridEngine.removeCharacter('blinky');
+				this.sprites['blinky'].sprite.destroy();
+				this.temp = false;
+			} else {
+				this.gridEngine.setPosition('blinky', mapSequence[this.sprites['blinky'].progress]);
 			}
 		}
 
@@ -74,34 +75,21 @@ export class Game extends Phaser.Scene
 
 	create ()
 	{
-		this.sprites = [
-			{
-				geId: 'enemy_0',
-				sprite: this.add.sprite(0, 0, 'sprites', getSpriteByPosition([6, 2])),
-				position: 0
-			},
-			{ 
-				geId: 'enemy_1',
-				sprite: this.add.sprite(0, 0, 'sprites', getSpriteByPosition([6, 2])),
-				position: 1
-			},
-			{
-				geId: 'enemy_2',
-				sprite: this.add.sprite(0, 0, 'sprites', getSpriteByPosition([6, 2])),
-				position: 2
-			},
-			{
-				geId: 'enemy_3',
-				sprite: this.add.sprite(0, 0, 'sprites', getSpriteByPosition([6, 2])),
-				position: 3
+		this.temp = true;
+		this.sprites = {
+			'blinky': {
+				sprite: this.add.sprite(0, 0, 'sprites', getSpriteByPosition([6, 2])).setTint(Health.HEALTH_5),
+				progress: 0,
+				health: 5
 			}
-		];
-		this.tickRate = 1100;
+		};
+		this.tickRate = 1200;
 		this.tickAccumulator = 0;
 		this.ticks = 0;
 		this.generator = new WordGenerator(this);
 
 		this.turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
+		this.primary = new Primary(this);
 
 		this.typingManager.create();
 
