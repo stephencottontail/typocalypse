@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
+import Primary from '../../classes/Primary';
 import Turret from '../../classes/Turret';
 import WordGenerator from '../../classes/WordGenerator';
 import * as Health from '../../constants/health';
@@ -26,6 +27,7 @@ export class Game extends Phaser.Scene
 	camera: Phaser.Cameras.Scene2D.Camera;
 	pathData: number[][];
 	turret: Turret;
+	primary: Primary;
 	tickRate: number;
 	tickAccumulator: number;
 	ticks: number;
@@ -50,7 +52,7 @@ export class Game extends Phaser.Scene
 		}
 
 		if (this.ticks % 1 === 0 && this.temp) {
-			this.enemyManager.move('blinky');
+			this.enemyManager.move();
 		}			
 
 		// turrets

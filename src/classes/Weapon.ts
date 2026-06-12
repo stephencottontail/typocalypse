@@ -25,7 +25,7 @@ export class Weapon<TStates extends Record<string, StateCtor>>
 	color: number;
 	frame: number;
 
-	constructor (scene: Game, color: number, frame = 1)
+	constructor (scene: Game, color = 0xffffff, frame = 1)
 	{
 		this.scene = scene;
 		this.color = color;

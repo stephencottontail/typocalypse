@@ -127,7 +127,7 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 				// attempt to parse something unknown as a weapon
 				// command
 				if (this.validWeaponCommand(inputParts)) {
-					this.events.emit(`primary-shot`);
+					this.events.emit('primary-shot');
 					this.counter++;
 				}
 				this.resetDisplay();
