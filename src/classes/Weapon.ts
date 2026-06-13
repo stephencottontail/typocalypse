@@ -1,26 +1,44 @@
+import * as Phaser from 'phaser';
 import { Game } from '../game/scenes/Game';
+import { type EnemyRecord } from '../plugins/EnemyManager';
 
-export interface State {
-	enter(...args: any[]): void;
-	exit?(...args: any[]): void;
-	update?(...args: any[]): void;
+export type WeaponStateArgs = {
+	docked: [scene: Game];
+	idle?: [];
+	deployed?: [scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container];
+	firing?: [scene: Game, target: EnemyRecord | null];
+	cooldown?: [];
 }
 
-type EnterArgs<T extends State> = Parameters<T['enter']>;
-type ExitArgs<T extends State> = T['exit'] extends (...args: infer A) => any ? A : [];
-type UpdateArgs<T extends State> = T['update'] extends (...args: infer A) => any ? A : [];
+export type StateKey = keyof WeaponStateArgs;
 
-type StateCtor = new () => State;
-
-export class DockedState implements State
+export abstract class WeaponState<K extends StateKey>
 {
-	enter () { console.log('entering idle') }
+	protected weapon: Weapon;
+
+	constructor(weapon: Weapon)
+	{
+		this.weapon = weapon;
+	}
+
+	abstract enter(...args: Extract<WeaponStateArgs[K], unknown[]>): void;
+	update?(time: number, delta: number): void; 
+	abstract exit(): void;
 }
 
-export class Weapon<TStates extends Record<string, StateCtor>>
+export class DockedState extends WeaponState<'docked'>
 {
-	private states = new Map<keyof TStates, State>;
-	currentState?: State;
+	enter (): void {}
+	exit (): void
+	{
+		console.log('exiting docked');
+	}
+}
+
+export class Weapon
+{
+	public states: Partial<{ [K in StateKey]: WeaponState<K> }>;
+	private currentState: WeaponState<StateKey>;
 	scene: Game;
 	color: number;
 	frame: number;
@@ -30,32 +48,38 @@ export class Weapon<TStates extends Record<string, StateCtor>>
 		this.scene = scene;
 		this.color = color;
 		this.frame = frame;
-		this.states = new Map();
+
+		this.states = {
+			docked: new DockedState(this)
+		}
+
+		if (this.states.docked) {
+			this.currentState = this.states.docked;
+			this.changeState('docked', this.scene);
+		}
+
+		scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
 	}
 
-	addState<K extends keyof TStates> (name: K, StateClass: TStates[K])
+	public changeState<K extends StateKey> (name: K, ...args: Extract<WeaponStateArgs[K], any[]>): void
 	{
-		this.states.set(name, new StateClass());
-	}
-
-	changeState<K extends keyof TStates> (name: K, enter: EnterArgs<InstanceType<TStates[K]>>, exit: ExitArgs<InstanceType<TStates[K]>>)
-	{
-		const state = this.states.get(name) as
-			| InstanceType<TStates[K]>
-			| undefined;
-
-		if (!state) {
+		const nextState = this.states[name];
+		
+		if (!nextState) {
 			throw new Error(`Unknown state: ${String(name)}`);
 		}
 
-		this.currentState?.exit?.(...(exit ?? []));
-		state.enter(...enter);
-		this.currentState = state;
+		this.currentState.exit();
+		this.currentState = nextState;
+
+		(this.currentState.enter as any)(...args);
 	}
 
-	update<K extends keyof TStates> (update: UpdateArgs<InstanceType<TStates[K]>>)
+	public update(time: number, delta: number)
 	{
-		this.currentState?.update?.(...(update ?? []));
+		if (this.currentState.update) {
+			this.currentState.update(time, delta);
+		}
 	}
 }
 

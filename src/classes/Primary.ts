@@ -1,17 +1,18 @@
 import { Game } from '../game/scenes/Game';
 import { HEALTH } from '../constants/health';
 import { EventBus } from './EventBus';
-import { type State, Weapon } from './Weapon';
+import { WeaponState, Weapon } from './Weapon';
 import { type EnemyRecord } from '../plugins/EnemyManager';
 
-class IdleState implements State
+class IdleState extends WeaponState<'idle'>
 {
-	enter() { console.log('entering idle...') }
+	enter () { console.log('entering idle...') }
+	exit () {}
 }
 
-class FiringState implements State
+class FiringState extends WeaponState<'firing'>
 {
-	enter(scene: Game, target: EnemyRecord | null)
+	enter (scene: Game, target: EnemyRecord | null)
 	{
 		const { enemyManager } = scene;
 		const registry = enemyManager.getRegistry();
@@ -33,26 +34,24 @@ class FiringState implements State
 			}
 		}
 	}
+	exit () {}
 }
 
-type PrimaryStates = {
-	idle: typeof IdleState;
-	firing: typeof FiringState;
-}
-
-class Primary extends Weapon<PrimaryStates>
+class Primary extends Weapon
 {
 	constructor(scene: Game)
 	{
 		super(scene);
 
-		this.addState('idle', IdleState);
-		this.addState('firing', FiringState);
+		this.states = {
+			idle: new IdleState(this),
+			firing: new FiringState(this)
+		}
 
 		EventBus.on('primary-shot', () => {
 			const target = this.acquireTarget();
-			this.changeState('firing', [scene, target], []);
-			this.changeState('idle', [], []);
+			this.changeState('firing', scene, target);
+			this.changeState('idle');
 		});
 	}
 
