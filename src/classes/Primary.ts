@@ -12,6 +12,7 @@ class IdleState extends WeaponState<'idle'>
 
 class FiringState extends WeaponState<'firing'>
 {
+	// TODO: use events instead
 	enter (scene: Game, target: EnemyRecord | null)
 	{
 		const { enemyManager } = scene;

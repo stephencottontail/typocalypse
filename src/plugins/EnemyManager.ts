@@ -28,11 +28,6 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this.MAX_SIZE = 12;
 	}
 
-	boot ()
-	{
-		this.events = EventBus;
-	}
-
 	create ()
 	{
 		const scene = this.scene as Game;
@@ -40,6 +35,11 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this.group = scene.add.group({
 			classType: Phaser.GameObjects.Sprite,
 			maxSize: this.MAX_SIZE
+		});
+
+		EventBus.on('turret-shot', (enemy: string) => {
+			console.log(`enemy ${enemy} received a turret shot`);
+			this.assignDamage(enemy);
 		});
 	}
 
@@ -86,6 +86,30 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 				scene.gridEngine.setPosition(k, scene.mapSequence[v.progress]);
 			}
 		});
+	}
+
+	assignDamage (geId: string)
+	{
+		const scene = this.scene as Game;
+		const registry = this.getRegistry();
+		const enemy = registry.get(geId);
+
+		if (enemy !== undefined) {
+			const newHealth = enemy.health -= 1;
+
+			if (newHealth <= 0) {
+				this.remove(enemy.id);
+			} else {
+				registry.set(enemy.id, {
+					...enemy,
+					health: newHealth
+				});
+
+				this.setRegistry(registry);
+				scene.cameras.main.shake(115, 0.015);
+				enemy.sprite.setTint(HEALTH[newHealth]);
+			}
+		}
 	}
 
 	remove (geId: string)

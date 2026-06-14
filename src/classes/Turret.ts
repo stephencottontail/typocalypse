@@ -1,10 +1,12 @@
 import * as Phaser from 'phaser';
+import { type Position } from 'grid-engine';
 import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
 import { WeaponState, DockedState, Weapon } from './Weapon';
 import { towers } from '../constants/positions';
 import { tickRate } from '../constants/tickRate';
 import { type DeployArgs } from '../plugins/TypingManager';
+import { type Coordinates } from '../types/Coordinates';
 
 class DeployedState extends WeaponState<'deployed'>
 {
@@ -19,11 +21,33 @@ class DeployedState extends WeaponState<'deployed'>
 		});
 	}
 	update (_time: number, delta: number) {
+		const position: Position = this.weapon.scene.gridEngine.getPosition('turret');
+		const range: Record<Coordinates, number> = { x: 4, y: 3 };
+		let affectedTiles: Array<Record<Coordinates, number>> = [];
+		let enemy: string = '';
+
 		this.weapon.tickAccumulator += delta;
 
 		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
 			this.weapon.tickAccumulator -= this.weapon.tickRate;
-			console.log('turret does a thing');
+
+			for (let i = 0; i < range.x; i++) {
+				affectedTiles.push({ x: position.x - i, y: position.y - 1 });
+				affectedTiles.push({ x: position.x - i, y: position.y });
+				affectedTiles.push({ x: position.x - i, y: position.y + 1});
+			}
+
+			affectedTiles.forEach((tile) => {
+				const characters = this.weapon.scene.gridEngine.getCharactersAt(tile);
+				if (characters.length !== 0 && characters[0] !== 'turret') {
+					enemy = characters[0];
+					return;
+				}
+			});
+
+			if (enemy) {
+				EventBus.emit('turret-shot', enemy);
+			}
 		}
 	}
 	exit () { console.log('returning to dock') }
