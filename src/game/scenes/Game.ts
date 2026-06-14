@@ -5,6 +5,7 @@ import Turret from '../../classes/Turret';
 import WordGenerator from '../../classes/WordGenerator';
 import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
 import { towers } from '../../constants/positions';
+import { tickRate } from '../../constants/tickRate';
 import paths from '../../data/paths';
 import EnemyManager from '../../plugins/EnemyManager';
 import TypingManager from '../../plugins/TypingManager';
@@ -21,7 +22,6 @@ export class Game extends Phaser.Scene
 	pathData: number[][];
 	turret: Turret;
 	primary: Primary;
-	tickRate: number;
 	tickAccumulator: number;
 	ticks: number;
 	temp: boolean;
@@ -51,7 +51,6 @@ export class Game extends Phaser.Scene
 	create ()
 	{
 		this.temp = true;
-		this.tickRate = 600;
 		this.tickAccumulator = 0;
 		this.ticks = 0;
 		this.generator = new WordGenerator(this);
@@ -98,9 +97,10 @@ export class Game extends Phaser.Scene
 	{
 		this.tickAccumulator += delta;
 
-		while (this.tickAccumulator >= this.tickRate) {
-			this.tickAccumulator -= this.tickRate;
+		while (this.tickAccumulator >= tickRate) {
+			this.tickAccumulator -= tickRate;
 			this.doTick();
+			console.log('game does a thing');
 		}
 	}
 }

@@ -3,6 +3,7 @@ import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
 import { WeaponState, DockedState, Weapon } from './Weapon';
 import { towers } from '../constants/positions';
+import { tickRate } from '../constants/tickRate';
 import { type DeployArgs } from '../plugins/TypingManager';
 
 class DeployedState extends WeaponState<'deployed'>
@@ -17,7 +18,14 @@ class DeployedState extends WeaponState<'deployed'>
 			offsetY: -8
 		});
 	}
-	update () { console.log('update') }
+	update (_time: number, delta: number) {
+		this.weapon.tickAccumulator += delta;
+
+		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
+			this.weapon.tickAccumulator -= this.weapon.tickRate;
+			console.log('turret does a thing');
+		}
+	}
 	exit () { console.log('returning to dock') }
 }
 
@@ -39,6 +47,7 @@ class Turret extends Weapon
 		const targetingRange = scene.add.rectangle(0, 0, 32, 24, color, 0.55).setOrigin(0);
 		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]);
 
+		this.tickRate = tickRate * 2;
 		EventBus.on('deploy-turret', (input: DeployArgs) => {
 			const x = towers[input.location].x;
 			const y = towers[input.location].y;

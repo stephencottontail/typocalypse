@@ -39,6 +39,8 @@ export class Weapon
 {
 	public states: Partial<{ [K in StateKey]: WeaponState<K> }>;
 	private currentState: WeaponState<StateKey>;
+	tickAccumulator: number;
+	tickRate: number;
 	scene: Game;
 	color: number;
 	frame: number;
@@ -58,6 +60,7 @@ export class Weapon
 			this.changeState('docked', this.scene);
 		}
 
+		this.tickAccumulator = 0;
 		scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
 	}
 
