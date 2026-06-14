@@ -37,7 +37,12 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 			maxSize: this.MAX_SIZE
 		});
 
-		EventBus.on('turret-shot', (enemy: string) => {
+		EventBus.on('primary-damage', (enemy: string) => {
+			console.log(`enemy ${enemy} received a primary shot`);
+			this.assignDamage(enemy);
+		});
+
+		EventBus.on('turret-damage', (enemy: string) => {
 			console.log(`enemy ${enemy} received a turret shot`);
 			this.assignDamage(enemy);
 		});

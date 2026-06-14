@@ -1,12 +1,11 @@
 import * as Phaser from 'phaser';
 import { Game } from '../game/scenes/Game';
-import { type EnemyRecord } from '../plugins/EnemyManager';
 
 export type WeaponStateArgs = {
 	docked: [scene: Game];
 	idle?: [];
 	deployed?: [scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container];
-	firing?: [scene: Game, target: EnemyRecord | null];
+	firing?: [target: string | null];
 	cooldown?: [];
 }
 

@@ -46,7 +46,7 @@ class DeployedState extends WeaponState<'deployed'>
 			});
 
 			if (enemy) {
-				EventBus.emit('turret-shot', enemy);
+				EventBus.emit('turret-damage', enemy);
 			}
 		}
 	}
