@@ -1,0 +1,8 @@
+export const HEALTH = [
+	0x553519,
+	0x94590B,
+	0xB27401,
+	0xFFA602,
+	0xFFC700
+]
+

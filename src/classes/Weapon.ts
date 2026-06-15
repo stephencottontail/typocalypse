@@ -1,0 +1,87 @@
+import * as Phaser from 'phaser';
+import { Game } from '../game/scenes/Game';
+
+export type WeaponStateArgs = {
+	docked: [scene: Game];
+	idle?: [];
+	deployed?: [scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container];
+	firing?: [target: string | null];
+	cooldown?: [];
+}
+
+export type StateKey = keyof WeaponStateArgs;
+
+export abstract class WeaponState<K extends StateKey>
+{
+	protected weapon: Weapon;
+
+	constructor(weapon: Weapon)
+	{
+		this.weapon = weapon;
+	}
+
+	abstract enter(...args: Extract<WeaponStateArgs[K], unknown[]>): void;
+	update?(time: number, delta: number): void; 
+	abstract exit(): void;
+}
+
+export class DockedState extends WeaponState<'docked'>
+{
+	enter (): void {}
+	exit (): void
+	{
+		console.log('exiting docked');
+	}
+}
+
+export class Weapon
+{
+	public states: Partial<{ [K in StateKey]: WeaponState<K> }>;
+	private currentState: WeaponState<StateKey>;
+	tickAccumulator: number;
+	tickRate: number;
+	scene: Game;
+	color: number;
+	frame: number;
+
+	constructor (scene: Game, color = 0xffffff, frame = 1)
+	{
+		this.scene = scene;
+		this.color = color;
+		this.frame = frame;
+
+		this.states = {
+			docked: new DockedState(this)
+		}
+
+		if (this.states.docked) {
+			this.currentState = this.states.docked;
+			this.changeState('docked', this.scene);
+		}
+
+		this.tickAccumulator = 0;
+		scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
+	}
+
+	public changeState<K extends StateKey> (name: K, ...args: Extract<WeaponStateArgs[K], any[]>): void
+	{
+		const nextState = this.states[name];
+		
+		if (!nextState) {
+			throw new Error(`Unknown state: ${String(name)}`);
+		}
+
+		this.currentState.exit();
+		this.currentState = nextState;
+
+		(this.currentState.enter as any)(...args);
+	}
+
+	public update(time: number, delta: number)
+	{
+		if (this.currentState.update) {
+			this.currentState.update(time, delta);
+		}
+	}
+}
+

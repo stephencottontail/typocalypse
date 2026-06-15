@@ -1,43 +1,69 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
+import Primary from '../../classes/Primary';
+import Turret from '../../classes/Turret';
+import WordGenerator from '../../classes/WordGenerator';
 import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
-import { prompt } from '../../constants/positions';
+import { towers } from '../../constants/positions';
+import { tickRate } from '../../constants/tickRate';
 import paths from '../../data/paths';
+import EnemyManager from '../../plugins/EnemyManager';
+import TypingManager from '../../plugins/TypingManager';
 import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
-import tileToWorldXY from '../../utils/tileToWorldXY';
+import { getSpriteByPosition } from '../../utils/getSpriteByPosition';
 
 export class Game extends Phaser.Scene
 {
-	private gridEngine!: GridEngine;
+	private typingManager: TypingManager;
+	enemyManager: EnemyManager;
+	generator!: WordGenerator;
+	gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
-	background: Phaser.GameObjects.Image;
+	pathData: number[][];
+	turret: Turret;
+	primary: Primary;
+	tickAccumulator: number;
+	ticks: number;
+	temp: boolean;
+	mapSequence: Phaser.Types.Math.Vector2Like[];
 
 	constructor ()
 	{
 		super('Game');
 	}
 
+	doTick ()
+	{
+		this.ticks++;
+
+		this.mapSequence = returnPathSequence(this.pathData);
+
+		// enemy spawning
+		if (this.ticks === 1) {
+			this.enemyManager.spawn();
+		}
+
+		if (this.ticks % 1 === 0 && this.temp) {
+			this.enemyManager.move();
+		}			
+	}
+
 	create ()
 	{
-		const config = {
-			image: 'font',
-			width: 5,
-			height: 6,
-			chars: Phaser.GameObjects.RetroFont.TEXT_SET1,
-			charsPerRow: 16,
-			'offset.x': 0,
-			'offset.y': 12,
-			'spacing.x': 0,
-			'spacing.y': 0,
-			lineSpacing: 0
-		}
-		this.cache.bitmapFont.add('five', Phaser.GameObjects.RetroFont.Parse(this, config));
+		this.temp = true;
+		this.tickAccumulator = 0;
+		this.ticks = 0;
+		this.generator = new WordGenerator(this);
+
+		this.turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
+		this.primary = new Primary(this);
+
+		this.typingManager.create();
+		this.enemyManager.create();
 
 		const choice = Math.floor(Math.random() * Object.values(paths).length);
-		const pathData = paths[choice];
-		const mapData = returnMapData(pathData);
-		const mapSequence = returnPathSequence(pathData);
-		console.log(mapSequence);
+		this.pathData = paths[choice];
+		const mapData = returnMapData(this.pathData);
 		const mapConfig: Phaser.Types.Tilemaps.TilemapConfig = {
 			key: 'map',
 			data: mapData,
@@ -49,20 +75,32 @@ export class Game extends Phaser.Scene
 		const map: Phaser.Tilemaps.Tilemap = this.make.tilemap(mapConfig);
 		map.addTilesetImage('battlefield', 'sprites', TILE_W, TILE_H);
 		map.createLayer('layer', 'battlefield', 0, 0);
+		Object.values(towers).forEach((tower) => {
+			const tile = map.getTileAt(tower.x, tower.y);
 
+			if (tile !== null) {
+				tile.tint = 0x999999;
+			}
+		});
+
+		//const sprite = this.add.sprite(-100, -100, 'sprites', getSpriteByPosition([5, 4]));
 		const gridConfig: GridEngineConfig = {
 			characters: []
 		};
 		this.gridEngine.create(map, gridConfig);
 
-		const promptText = '# 1234567890123456788901234567890';
-		const coords = tileToWorldXY(prompt);
-		const text =this.add.bitmapText(coords.x, coords.y, 'five', promptText);
-		text.setTint(0xffffff);
-		text.setTintMode(Phaser.TintModes.FILL);
-
 		this.camera = this.cameras.main;
-		this.camera.setBackgroundColor(0xffffff);
+		this.camera.setBackgroundColor(0x000000);
+	}
+
+	update (_time: number, delta: number)
+	{
+		this.tickAccumulator += delta;
+
+		while (this.tickAccumulator >= tickRate) {
+			this.tickAccumulator -= tickRate;
+			this.doTick();
+		}
 	}
 }
 
