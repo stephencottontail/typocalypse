@@ -37,7 +37,7 @@ class DeployedState extends WeaponState<'deployed'>
 				const tile = { x: position.x + range[i][0], y: position.y + range[i][1] };
 				const characters = this.weapon.scene.gridEngine.getCharactersAt(tile);
 
-				if (characters.length !== 0 && characters[0] !== 'turret') {
+				if (characters.length !== 0 && characters[0].startsWith('e_')) {
 					geId = characters[0];
 					break;
 				}
@@ -71,10 +71,6 @@ class Turret extends Weapon
 
 		this.tickRate = tickRate * 2;
 		EventBus.on('deploy-turret', (input: DeployArgs) => {
-			const x = towers[input.location].x;
-			const y = towers[input.location].y;
-			console.log(`turret deploying to ${x}, ${y}`);
-
 			this.changeState('deployed', scene, towers[input.location], this.sprite);
 		});
 	}

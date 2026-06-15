@@ -38,37 +38,38 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 		});
 
 		EventBus.on('primary-damage', (enemy: string) => {
-			console.log(`enemy ${enemy} received a primary shot`);
 			this.assignDamage(enemy);
 		});
 
 		EventBus.on('turret-damage', (enemy: string) => {
-			console.log(`enemy ${enemy} received a turret shot`);
 			this.assignDamage(enemy);
 		});
 	}
 
-	spawn ()
+	spawn (count = 4)
 	{
 		const scene = this.scene as Game;
-		const sprite = this.group.get(0, 0, 'sprites', getSpriteByPosition([6, 2]));
-		const geId = Math.random().toString(36).substring(2, 11)
-		const health = 5;
-		const progress = 0;
 
-		this._enemyRegistry.set(geId, {
-			id: geId,
-			sprite: sprite.setTint(HEALTH[health - 1]),
-			progress: progress,
-			health: health
-		});
+		for (let i = 0; i < count; i++ ) {
+			const sprite = this.group.get(0, 0, 'sprites', getSpriteByPosition([6, 2]));
+			const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
+			const health = 3;
+			const progress = count - i;
 
-		scene.gridEngine.addCharacter({
-			id: geId,
-			labels: ['enemy'],
-			sprite: sprite,
-			startPosition: scene.mapSequence[progress]
-		});
+			this._enemyRegistry.set(geId, {
+				id: geId,
+				sprite: sprite.setTint(HEALTH[health]),
+				progress: progress,
+				health: health
+			});
+
+			scene.gridEngine.addCharacter({
+				id: geId,
+				labels: ['enemy'],
+				sprite: sprite,
+				startPosition: scene.mapSequence[progress]
+			});
+		}
 	}
 
 	move ()

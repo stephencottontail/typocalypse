@@ -100,7 +100,6 @@ export class Game extends Phaser.Scene
 		while (this.tickAccumulator >= tickRate) {
 			this.tickAccumulator -= tickRate;
 			this.doTick();
-			console.log('game does a thing');
 		}
 	}
 }
