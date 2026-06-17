@@ -86,7 +86,7 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 			if (nextStep === scene.mapSequence.length) {
 				console.log('reached the base, that\'s a 50 DKP minus');
-				this.remove(k);
+				this.removeAll();
 				scene.temp = false;
 			} else {
 				scene.gridEngine.setPosition(k, scene.mapSequence[v.progress]);
@@ -128,6 +128,13 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 			scene.gridEngine.removeCharacter(geId);
 			this._enemyRegistry.delete(geId);
 		}
+	}
+
+	removeAll ()
+	{
+		this._enemyRegistry.forEach((_v, k) => {
+			this.remove(k);
+		});
 	}
 
 	getRegistry (): Map<string, EnemyRecord>
