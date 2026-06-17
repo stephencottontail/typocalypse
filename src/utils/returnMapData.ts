@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import * as _ from '../constants/boxDrawing';
 import { endpoints } from '../constants/positions';
-import { spacer, topBar, middle, bottomBar } from './boxDrawingHelpers';
+import { spacer, topBar, dividerTop, dividerMiddle, dividerBottom, middle, bottomBar } from './boxDrawingHelpers';
 
 export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Vector2Like> => {
 	const endX: number = endpoints.end.x;
@@ -57,17 +57,18 @@ export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Ve
 
 export const returnMapData = (path: number[][]): number[][] => {
 	return [
-		[...topBar(23), ...spacer(1), ...topBar(16)],
-		[...middle(23), ...spacer(1), ...middle(16)],
-		[...middle(23), ...spacer(1), ...middle(16)],
-		...path,
-		[...middle(23), ...spacer(1), ...middle(16)],
-		[...middle(23), ...spacer(1), ...middle(16)],
-		[...bottomBar(23), ...spacer(1), ...bottomBar(16)],
 		[...topBar(40)],
 		[...middle(40)],
-		[...middle(40)],
-		[...middle(40)],
+		[...dividerTop(15)],
+		[...dividerMiddle(15)],
+		[...dividerMiddle(15)],
+		[...dividerMiddle(15)],
+		[...dividerMiddle(15)],
+		[_.A, ...spacer(14), _.N, ...Array(23).fill(_.B), _.O],
+		[_.A, ...spacer(14), _.A, ...spacer(23), _.A],
+		...path,
+		[_.A, ...spacer(14), _.A, ...spacer(23), _.A],
+		[...dividerBottom(15)],
 		[...middle(40)],
 		[...middle(40)],
 		[...middle(40)],

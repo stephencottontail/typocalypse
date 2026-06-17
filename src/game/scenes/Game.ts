@@ -83,7 +83,23 @@ export class Game extends Phaser.Scene
 			}
 		});
 
-		//const sprite = this.add.sprite(-100, -100, 'sprites', getSpriteByPosition([5, 4]));
+		// const TEXT_WIDTH = 61;
+		const headerText = this.add.bitmapText(8, 8, 'five', 'MechOS 3.14v24                              UPTIME 8:45 11:01');
+		headerText.setTint(0xffffff);
+		headerText.setTintMode(Phaser.TintModes.FILL);
+
+		const logText = this.add.bitmapText(8 + 2, 25, 'five', 'a234567890b234567890c2\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18');
+		logText.setTint(0xffffff);
+		logText.setTintMode(Phaser.TintModes.FILL);
+
+		const htopText = this.add.bitmapText(16*8 + 2, 25, 'five', 'a234567890b234567890c234567890d23456\n2\n3\n4\n5');
+		htopText.setTint(0xffffff);
+		htopText.setTintMode(Phaser.TintModes.FILL);
+
+		const echoText = this.add.bitmapText(8, 18 * 8, 'five', 'PRIMARY: [turtle] -> next (treaty)');
+		echoText.setTint(0xffffff);
+		echoText.setTintMode(Phaser.TintModes.FILL);
+
 		const gridConfig: GridEngineConfig = {
 			characters: []
 		};
