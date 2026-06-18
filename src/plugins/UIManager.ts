@@ -37,11 +37,8 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 	{
 		this.events = EventBus;
 
-		this.events.on('primary-shot', (input: Record<string, number>) => {
-			this.updatePrimaryStatus(input);
-		});
-		this.events.on('turret-shot', (input: Record<string, number>) => {
-			this.updateTurretStatus(input);
+		this.events.on('update-status', (input: Record<string, number>) => {
+			this.updateStatus(input);
 		});
 
 		this.events.on('load-primary', (input: Record<string, string[]>) => {
@@ -97,18 +94,15 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		this.group.setTint(0xffffff).setDepth(1000);
 	}
 
-	updatePrimaryStatus (input: Record<string, number>)
+	updateStatus (input: Record<string, string | number>)
 	{
-		const { newAmmoTotal } = input;
+		const { weapon, newAmmoTotal } = input;
 
-		this.primaryHtop.setText(`  P: AMMO: ${newAmmoTotal}  STAT: FRONT           `);
-	}
-
-	updateTurretStatus (input: Record<string, number>)
-	{
-		const { newAmmoTotal } = input;
-
-		this.turretHtop.setText(`  T: AMMO: ${newAmmoTotal}  STAT: LEFT  [>.......]`);
+		if (weapon === 'primary') {
+			this.primaryHtop.setText(`  P: AMMO: ${newAmmoTotal}  STAT: FRONT           `);
+		} else {
+			this.turretHtop.setText(`  T: AMMO: ${newAmmoTotal}  STAT: LEFT  [>.......]`);
+		}
 	}
 
 }
