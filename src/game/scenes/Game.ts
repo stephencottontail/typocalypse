@@ -9,6 +9,7 @@ import { tickRate } from '../../constants/tickRate';
 import paths from '../../data/paths';
 import EnemyManager from '../../plugins/EnemyManager';
 import TypingManager from '../../plugins/TypingManager';
+import UIManager from '../../plugins/UIManager';
 import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
 import { getSpriteByPosition } from '../../utils/getSpriteByPosition';
 
@@ -16,6 +17,7 @@ export class Game extends Phaser.Scene
 {
 	private typingManager: TypingManager;
 	enemyManager: EnemyManager;
+	uiManager: UIManager;
 	generator!: WordGenerator;
 	gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
@@ -48,8 +50,18 @@ export class Game extends Phaser.Scene
 		}			
 	}
 
+	preload ()
+	{
+		this.load.scenePlugin({
+			key: 'uiManager', 
+			url: UIManager,
+			sceneKey: 'uiManager' 
+		})
+	}
+
 	create ()
 	{
+		this.uiManager.create();
 		this.temp = true;
 		this.tickAccumulator = 0;
 		this.ticks = 0;
@@ -82,23 +94,6 @@ export class Game extends Phaser.Scene
 				tile.tint = 0x999999;
 			}
 		});
-
-		// const TEXT_WIDTH = 61;
-		const headerText = this.add.bitmapText(8, 8, 'five', 'MechOS 3.14v24                              UPTIME 8:45 11:01');
-		headerText.setTint(0xffffff);
-		headerText.setTintMode(Phaser.TintModes.FILL);
-
-		const logText = this.add.bitmapText(8 + 2, 25, 'five', 'a234567890b234567890c2\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18');
-		logText.setTint(0xffffff);
-		logText.setTintMode(Phaser.TintModes.FILL);
-
-		const htopText = this.add.bitmapText(16*8 + 2, 25, 'five', 'a234567890b234567890c234567890d23456\n2\n3\n4\n5');
-		htopText.setTint(0xffffff);
-		htopText.setTintMode(Phaser.TintModes.FILL);
-
-		const echoText = this.add.bitmapText(8, 18 * 8, 'five', 'PRIMARY: [turtle] -> next (treaty)');
-		echoText.setTint(0xffffff);
-		echoText.setTintMode(Phaser.TintModes.FILL);
 
 		const gridConfig: GridEngineConfig = {
 			characters: []

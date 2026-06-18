@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { EventBus } from '../classes/EventBus';
-import { prompt, primary } from '../constants/positions';
+import { prompt } from '../constants/positions';
 import { Game } from '../game/scenes/Game';
 import tileToWorldXY from '../utils/tileToWorldXY';
 
@@ -37,7 +37,6 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 	{
 		const scene = this.scene as Game;
 		const coords = tileToWorldXY(prompt);
-		const primaryCoords = tileToWorldXY(primary);
 
 		this.counter = 0;
 
@@ -50,11 +49,14 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 		this.display.setTintMode(Phaser.TintModes.FILL);
 		this.display.setDepth(10000)
 
-		this.primaryWords = scene.generator.getWords();
-		this.primary = scene.add.bitmapText(primaryCoords.x, primaryCoords.y, 'five', this.primaryWords.join('\n'));
-		this.primary.setTint(0xffffff);
-		this.primary.setTintMode(Phaser.TintModes.FILL);
-		this.primary.setDepth(10000)
+		this.primaryWords = scene.generator.getWords(3);
+		EventBus.emit('load-primary', { words: this.primaryWords });
+		EventBus.on('reload-complete', () => {
+			this.primaryWords = scene.generator.getWords(3);
+			this.counter = 0;
+
+			EventBus.emit('load-primary', { words: this.primaryWords });
+		});
 	}
 
 	destroy ()
@@ -129,7 +131,14 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 				if (this.validWeaponCommand(inputParts)) {
 					this.events.emit('primary-shot');
 					this.counter++;
+
+					if (this.counter !== this.primaryWords.length) {
+						this.events.emit('load-primary', { words: this.primaryWords.slice(this.counter) });
+					} else {
+						this.events.emit('reload-primary');
+					}
 				}
+
 				this.resetDisplay();
 				break;
 		}
