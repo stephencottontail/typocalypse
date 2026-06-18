@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
+import { EventBus } from '../../classes/EventBus';
 import Primary from '../../classes/Primary';
 import Turret from '../../classes/Turret';
 import WordGenerator from '../../classes/WordGenerator';
@@ -42,6 +43,14 @@ export class Game extends Phaser.Scene
 
 		// enemy spawning
 		if (this.ticks === 1) {
+			EventBus.emit('log', {
+				content: [
+					['bbbb incoming...']
+				]
+			});
+		}
+
+		if (this.ticks === 2) {
 			this.enemyManager.spawn();
 		}
 
@@ -61,7 +70,6 @@ export class Game extends Phaser.Scene
 
 	create ()
 	{
-		this.uiManager.create();
 		this.temp = true;
 		this.tickAccumulator = 0;
 		this.ticks = 0;
@@ -70,8 +78,23 @@ export class Game extends Phaser.Scene
 		this.turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
 		this.primary = new Primary(this);
 
+		this.uiManager.create();
 		this.typingManager.create();
 		this.enemyManager.create();
+
+		EventBus.emit('log', {
+			content: [
+				['MechOS 3.14v24'],
+				['(c) 2089 Apollo Corp.'],
+				[''],
+				['POWER'],
+				['BAT: [==============>]'],
+				['PWR: [FAIL...........]'],
+				[''],
+				['System Ready'],
+				['']
+			]
+		});
 
 		const choice = Math.floor(Math.random() * Object.values(paths).length);
 		this.pathData = paths[choice];

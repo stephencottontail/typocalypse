@@ -10,6 +10,7 @@ export type DeployArgs = {
 
 class TypingManager extends Phaser.Plugins.ScenePlugin
 {
+	PRIMARY_AMMO: number;
 	scene: Phaser.Scene;
 	events: Phaser.Events.EventEmitter;
 	promptStart: string;
@@ -25,6 +26,7 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 		super(scene, pluginManager, pluginKey);
 
 		this.scene = scene;
+		this.PRIMARY_AMMO = 8;
 	}
 
 	boot ()
@@ -49,10 +51,10 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 		this.display.setTintMode(Phaser.TintModes.FILL);
 		this.display.setDepth(10000)
 
-		this.primaryWords = scene.generator.getWords(3);
+		this.primaryWords = scene.generator.getWords(this.PRIMARY_AMMO);
 		EventBus.emit('load-primary', { words: this.primaryWords });
 		EventBus.on('reload-complete', () => {
-			this.primaryWords = scene.generator.getWords(3);
+			this.primaryWords = scene.generator.getWords(this.PRIMARY_AMMO);
 			this.counter = 0;
 
 			EventBus.emit('load-primary', { words: this.primaryWords });

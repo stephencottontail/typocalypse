@@ -6,10 +6,12 @@ import { Game } from '../game/scenes/Game';
 class UIManager extends Phaser.Plugins.ScenePlugin
 {
 	TEXT_WIDTH: number;
+	MAX_LOG_LENGTH: number;
 	scene: Phaser.Scene;
 	events: Phaser.Events.EventEmitter;
 	group: Phaser.GameObjects.Group;
-	logText: Phaser.GameObjects.BitmapText;
+	logText: string[];
+	logDisplay: Phaser.GameObjects.BitmapText;
 	htopText: Phaser.GameObjects.BitmapText;
 	echoText: Phaser.GameObjects.BitmapText;
 	word: string;
@@ -22,7 +24,10 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 
 		this.scene = scene;
 		this.TEXT_WIDTH = 61;
+		this.MAX_LOG_LENGTH = 18;
 		this.counter = 0;
+
+		this.logText = [];
 	}
 
 	boot ()
@@ -41,6 +46,20 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 			this.echoText.setText('PRIMARY: RELOADING');
 			setTimeout(() => { this.events.emit('reload-complete') }, tickRate * 2); // ticks to reload primary weapon
 		});
+		this.events.on('log', (input: Record<string, string[]>) => {
+			const { content } = input;
+
+			this.logText.push(...content);
+			this.logText = this.logText.slice(-this.MAX_LOG_LENGTH);
+			this.logDisplay.setText(this.logText.join('\n'));
+
+//			this.tweens.add({
+//				targets: textObject,
+//				x: -overflowWidth,
+//				duration: 10000,
+//				repeat: -1
+//			});
+		});
 	}
 
 	create ()
@@ -52,11 +71,11 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		});
 
 		const headerText = scene.add.bitmapText(8, 8, 'five', 'MechOS 3.14v24                              UPTIME 8:45 11:01').setTintMode(Phaser.TintModes.FILL);
-		this.logText = scene.add.bitmapText(8 + 2, 25, 'five', 'a234567890b234567890c2\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18').setTintMode(Phaser.TintModes.FILL);
+		this.logDisplay = scene.add.bitmapText(8 + 2, 25, 'five').setTintMode(Phaser.TintModes.FILL);
 		this.htopText = scene.add.bitmapText(16*8 + 2, 25, 'five', 'a234567890b234567890c234567890d23456\n2\n3\n4\n5').setTintMode(Phaser.TintModes.FILL);
 		this.echoText = scene.add.bitmapText(8, 18 * 8, 'five', `PRIMARY: [${this.word}] -> next (${this.nextWord})`).setTintMode(Phaser.TintModes.FILL);
 
-		this.group.addMultiple([headerText, this.logText, this.htopText, this.echoText], true);
+		this.group.addMultiple([headerText, this.logDisplay, this.htopText, this.echoText], true);
 		this.group.setTint(0xffffff).setDepth(1000);
 	}
 }
