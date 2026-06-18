@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { EventBus } from '../classes/EventBus';
 import { prompt } from '../constants/positions';
+import * as Ammo from '../constants/ammo';
 import { Game } from '../game/scenes/Game';
 import tileToWorldXY from '../utils/tileToWorldXY';
 
@@ -10,7 +11,6 @@ export type DeployArgs = {
 
 class TypingManager extends Phaser.Plugins.ScenePlugin
 {
-	PRIMARY_AMMO: number;
 	scene: Phaser.Scene;
 	events: Phaser.Events.EventEmitter;
 	promptStart: string;
@@ -26,7 +26,6 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 		super(scene, pluginManager, pluginKey);
 
 		this.scene = scene;
-		this.PRIMARY_AMMO = 8;
 	}
 
 	boot ()
@@ -51,10 +50,10 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 		this.display.setTintMode(Phaser.TintModes.FILL);
 		this.display.setDepth(10000)
 
-		this.primaryWords = scene.generator.getWords(this.PRIMARY_AMMO);
+		this.primaryWords = scene.generator.getWords(Ammo.PRIMARY);
 		EventBus.emit('load-primary', { words: this.primaryWords });
 		EventBus.on('reload-complete', () => {
-			this.primaryWords = scene.generator.getWords(this.PRIMARY_AMMO);
+			this.primaryWords = scene.generator.getWords(Ammo.PRIMARY);
 			this.counter = 0;
 
 			EventBus.emit('load-primary', { words: this.primaryWords });
@@ -118,6 +117,9 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 						location: inputParts[3]
 					};
 					this.events.emit(`deploy-${inputParts[2]}`, deployArgs);
+					this.events.emit('log', {
+						content: [['Deploying turret...']]
+					});
 				}
 
 				this.resetDisplay();
@@ -131,8 +133,9 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 				// attempt to parse something unknown as a weapon
 				// command
 				if (this.validWeaponCommand(inputParts)) {
-					this.events.emit('primary-shot');
 					this.counter++;
+
+					this.events.emit('primary-shot', { newAmmoTotal: Ammo.PRIMARY - this.counter });
 
 					if (this.counter !== this.primaryWords.length) {
 						this.events.emit('load-primary', { words: this.primaryWords.slice(this.counter) });

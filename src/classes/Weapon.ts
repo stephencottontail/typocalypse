@@ -43,6 +43,7 @@ export class Weapon
 	scene: Game;
 	color: number;
 	frame: number;
+	ammo: number;
 
 	constructor (scene: Game, color = 0xffffff, frame = 1)
 	{
