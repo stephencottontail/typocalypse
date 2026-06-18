@@ -37,12 +37,8 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 			maxSize: this.MAX_SIZE
 		});
 
-		EventBus.on('primary-damage', (enemy: string) => {
-			this.assignDamage(enemy);
-		});
-
-		EventBus.on('turret-damage', (enemy: string) => {
-			this.assignDamage(enemy);
+		EventBus.on('weapon-damage', (args: Record<string, string>) => {
+			this.assignDamage(args);
 		});
 	}
 
@@ -94,11 +90,12 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 		});
 	}
 
-	assignDamage (geId: string)
+	assignDamage (args: Record<string, string>)
 	{
+		const { target } = args;
 		const scene = this.scene as Game;
 		const registry = this.getRegistry();
-		const enemy = registry.get(geId);
+		const enemy = registry.get(target);
 
 		if (enemy !== undefined) {
 			const newHealth = enemy.health -= 1;

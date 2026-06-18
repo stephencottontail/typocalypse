@@ -135,7 +135,7 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 				if (this.validWeaponCommand(inputParts)) {
 					this.counter++;
 
-					this.events.emit('primary-shot', { newAmmoTotal: Ammo.PRIMARY - this.counter });
+					this.events.emit('weapon-shot', { weapon: 'primary', newAmmoTotal: Ammo.PRIMARY - this.counter });
 
 					if (this.counter !== this.primaryWords.length) {
 						this.events.emit('load-primary', { words: this.primaryWords.slice(this.counter) });

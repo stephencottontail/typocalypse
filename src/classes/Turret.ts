@@ -36,7 +36,7 @@ class DeployedState extends WeaponState<'deployed'>
 
 			// TODO: check for empty
 			this.weapon.ammo--;
-			EventBus.emit('turret-shot', { newAmmoTotal: this.weapon.ammo });
+			EventBus.emit('weapon-shot', { weapon: 'turret', newAmmoTotal: this.weapon.ammo });
 
 			// TODO: add heat
 			
@@ -52,7 +52,7 @@ class DeployedState extends WeaponState<'deployed'>
 			}
 
 			if (geId) {
-				EventBus.emit('turret-damage', geId);
+				EventBus.emit('weapon-damage', { weapon: 'turret', target: geId });
 			}
 		}
 	}
