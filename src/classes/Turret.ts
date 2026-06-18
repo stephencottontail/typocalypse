@@ -24,9 +24,9 @@ class DeployedState extends WeaponState<'deployed'>
 		let geId = '';
 		const position: Position = this.weapon.scene.gridEngine.getPosition('turret');
 		const range: number[][] = [
-			[-2, -1], [-1, -1], [0, -1], [+1, -1],
-			[-2, 0], [-1, 0], [0, 0], [+1, 0],
-			[-2, +1], [-1, +1], [0, +1], [+1, +1]
+			[+1, -1], [0, -1], [-1, -1], [-2, -1],
+			[+1, 0], [0, 0], [-1, 0], [-2, 0],
+			[+1, +1], [0, +1], [-1, +1], [-2, +1]
 		];
 
 		this.weapon.tickAccumulator += delta;

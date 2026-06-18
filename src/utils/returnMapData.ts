@@ -7,10 +7,10 @@ export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Ve
 	const endX: number = endpoints.end.x;
 	const endY: number = endpoints.end.y;
 	// Note: We need to offset the `y` value because `sequence` assumes
-	// the coordinates cover the entire grid, but `path` slots in 3 rows
-	// from the top. In other words, the 0th row of `path` is the 3rd row
+	// the coordinates cover the entire grid, but `path` slots in 10 rows
+	// from the top. In other words, the 0th row of `path` is the 10th row
 	// of the whole grid.
-	const Y_OFFSET: number = 3;
+	const Y_OFFSET: number = 10;
 	// Carelessly assume the first step is always to the right
 	let delta: Phaser.Types.Math.Vector2Like = { x: 1, y: 0 }; 
 	let sequence = [];
