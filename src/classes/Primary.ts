@@ -12,7 +12,7 @@ class FiringState extends WeaponState<'firing'>
 {
 	enter (target: string | null)
 	{
-		EventBus.emit('weapon-damage', { weapon: 'primary', target: target });
+		EventBus.emit('primary-damage', target);
 
 		this.weapon.changeState('idle');
 	}
@@ -30,7 +30,7 @@ class Primary extends Weapon
 			firing: new FiringState(this)
 		}
 
-		EventBus.on('weapon-shot', () => {
+		EventBus.on('primary-shot', () => {
 			const target = this.acquireTarget();
 
 			this.changeState('firing', target);

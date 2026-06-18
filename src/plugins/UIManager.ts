@@ -14,7 +14,8 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 	logText: string[];
 	logDisplay: Phaser.GameObjects.BitmapText;
 	htopText: Phaser.GameObjects.BitmapText;
-	statusDisplays: Record<string, Phaser.GameObjects.BitmapText>;
+	primaryHtop: Phaser.GameObjects.BitmapText;
+	turretHtop: Phaser.GameObjects.BitmapText;
 	echoText: Phaser.GameObjects.BitmapText;
 	word: string;
 	nextWord: string;
@@ -36,8 +37,11 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 	{
 		this.events = EventBus;
 
-		this.events.on('weapon-shot', (input: Record<string, number>) => {
-			this.updateStatus(input);
+		this.events.on('primary-shot', (input: Record<string, number>) => {
+			this.updatePrimaryStatus(input);
+		});
+		this.events.on('turret-shot', (input: Record<string, number>) => {
+			this.updateTurretStatus(input);
 		});
 
 		this.events.on('load-primary', (input: Record<string, string[]>) => {
@@ -53,7 +57,7 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 			this.echoText.setText('PRIMARY: RELOADING');
 			setTimeout(() => { 
 				this.events.emit('reload-complete');
-				this.updateStatus({ weapon: 'primary', newAmmoTotal: Ammo.PRIMARY });
+				this.updatePrimaryStatus({ newAmmoTotal: Ammo.PRIMARY });
 			}, tickRate * 2);
 		});
 
@@ -85,27 +89,28 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 
 		this.logDisplay = scene.add.bitmapText(8 + 2, 25, 'five').setTintMode(Phaser.TintModes.FILL);
 		this.htopText = scene.add.bitmapText(16*8 + 2, 25, 'five', `BAT: ${batteryMeter} ${batteryDisplay}      PWR: [FAIL] !!!`).setTintMode(Phaser.TintModes.FILL);
+		this.primaryHtop = scene.add.bitmapText(16*8 + 2, 25 + 6, 'five', `  P: AMMO: ${Ammo.PRIMARY}  STAT: FRONT           `).setTintMode(Phaser.TintModes.FILL);
+		this.turretHtop = scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${Ammo.TURRET}  STAT: LEFT  [>.......]`).setTintMode(Phaser.TintModes.FILL);
 		this.echoText = scene.add.bitmapText(8, 18 * 8, 'five', `PRIMARY: [${this.word}] -> next (${this.nextWord})`).setTintMode(Phaser.TintModes.FILL);
 
-		this.statusDisplays = {
-			'primary': scene.add.bitmapText(16*8 + 2, 25 + 6, 'five', `  P: AMMO: ${Ammo.PRIMARY}  STAT: FRONT           `).setTintMode(Phaser.TintModes.FILL),
-			'turret': scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${Ammo.TURRET}  STAT: LEFT  [>.......]`).setTintMode(Phaser.TintModes.FILL)
-		};
-		this.group.addMultiple([headerText, this.logDisplay, this.htopText, this.statusDisplays.primary, this.statusDisplays.turret, this.echoText], true);
+		this.group.addMultiple([headerText, this.logDisplay, this.htopText, this.primaryHtop, this.turretHtop, this.echoText], true);
 		this.group.setTint(0xffffff).setDepth(1000);
 	}
 
-	updateStatus (input: Record<string, string | number>)
+	updatePrimaryStatus (input: Record<string, number>)
 	{
-		const { weapon, newAmmoTotal } = input;
-		const display = this.statusDisplays[weapon];
+		const { newAmmoTotal } = input;
 
-		if (weapon === 'primary') {
-			display.setText(`  P: AMMO: ${newAmmoTotal}  STAT: FRONT           `);
-		} else {
-			display.setText(`  T: AMMO: ${newAmmoTotal}  STAT: LEFT  [>.......]`);
-		}
+		this.primaryHtop.setText(`  P: AMMO: ${newAmmoTotal}  STAT: FRONT           `);
 	}
+
+	updateTurretStatus (input: Record<string, number>)
+	{
+		const { newAmmoTotal } = input;
+
+		this.turretHtop.setText(`  T: AMMO: ${newAmmoTotal}  STAT: LEFT  [>.......]`);
+	}
+
 }
 
 export default UIManager;
