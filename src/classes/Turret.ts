@@ -20,7 +20,6 @@ class DeployedState extends WeaponState<'deployed'>
 			offsetY: -8
 		});
 
-		EventBus.emit('update-weapon-status', { weapon: 'turret', newStatus: 'LEFT' });
 		EventBus.emit('log', {
 			content: [['Turret ready']]
 		});
@@ -31,7 +30,10 @@ class DeployedState extends WeaponState<'deployed'>
 
 class IdleState extends WeaponState<'idle'>
 {
-	enter () {}
+	enter () 
+	{
+		EventBus.emit('update-weapon-status', { weapon: 'turret', newStatus: 'LEFT' });
+	}
 	update (_time: number, delta: number) {
 		let geId = '';
 		const position: Position = this.weapon.scene.gridEngine.getPosition('turret');
@@ -89,10 +91,14 @@ class FiringState extends WeaponState<'firing'>
 
 class CooldownState extends WeaponState<'cooldown'>
 {
-	enter () { console.log('turret entering cooldown') }
+	enter () {
+		EventBus.emit('update-weapon-status', {
+			weapon: 'turret',
+			newStatus: 'RLD'
+		});
+	}
 	update (_time: number, delta: number)
 	{
-		console.log('turret', this.weapon.tickRate);
 		this.weapon.tickAccumulator += delta;
 
 		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
@@ -103,6 +109,7 @@ class CooldownState extends WeaponState<'cooldown'>
 				newAmmoTotal: TURRET
 			});
 			this.weapon.changeState('idle');
+			this.weapon.ammo = TURRET;
 		}
 	}
 	exit () {}

@@ -6,7 +6,12 @@ import { tickRate } from '../constants/tickRate';
 
 class IdleState extends WeaponState<'idle'>
 {
-	enter () { console.log('entering idle...') }
+	enter () {
+		EventBus.emit('update-weapon-status', {
+			weapon: 'primary',
+			newStatus: 'FRONT'
+		})
+	}
 	exit () {}
 }
 
@@ -23,7 +28,12 @@ class FiringState extends WeaponState<'firing'>
 
 class CooldownState extends WeaponState<'cooldown'>
 {
-	enter () {}
+	enter () {
+		EventBus.emit('update-weapon-status', {
+			weapon: 'primary',
+			newStatus: 'RLD'
+		});
+	}
 	update (_time: number, delta: number)
 	{
 		this.weapon.tickAccumulator += delta;
