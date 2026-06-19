@@ -35,8 +35,8 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 	{
 		this.events = EventBus;
 
-		this.events.on('update-status', (input: Record<string, number>) => {
-			this.updateStatus(input);
+		this.events.on('update-ammo-display', (input: Record<string, number>) => {
+			this.updateAmmo(input);
 		});
 
 		this.events.on('load-primary', (input: Record<string, string[]>) => {
@@ -53,7 +53,7 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		});
 
 		this.events.on('reload-complete', () => {
-			this.updateStatus({ weapon: 'primary', newAmmoTotal: Ammo.PRIMARY });
+			this.updateAmmo({ weapon: 'primary', newAmmoTotal: Ammo.PRIMARY });
 		});
 
 		this.events.on('log', (input: Record<string, string[]>) => {
@@ -88,24 +88,44 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 
 		this.statusDisplays = {
 			'primary': scene.add.bitmapText(16*8 + 2, 25 + 6, 'five', `  P: AMMO: ${Ammo.PRIMARY}  STAT: FRONT           `).setTintMode(Phaser.TintModes.FILL),
-			'turret': scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${Ammo.TURRET}  STAT: LEFT  [>.......]`).setTintMode(Phaser.TintModes.FILL)
+			'turret': scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${Ammo.TURRET}  STAT: DOCK  [>.......]`).setTintMode(Phaser.TintModes.FILL)
 		};
 
 		this.group.addMultiple([headerText, this.logDisplay, this.htopText, this.statusDisplays.primary, this.statusDisplays.turret, this.echoText], true);
 		this.group.setTint(0xffffff).setDepth(1000);
 	}
 
-	updateStatus (input: Record<string, string | number>)
+	updateAmmo (input: Record<string, string | number>)
 	{
 		const { weapon, newAmmoTotal } = input;
 		const display = this.statusDisplays[weapon];
+		const startingSlice = 11;
+		const endingSlice = 13;
 
-		if (weapon === 'primary') {
-			display.setText(`  P: AMMO: ${newAmmoTotal}  STAT: FRONT           `);
-		} else {
-			display.setText(`  T: AMMO: ${newAmmoTotal}  STAT: LEFT  [>.......]`);
-		}
+		display.setText(`${display.text.slice(0, startingSlice)}${newAmmoTotal} ${display.text.slice(endingSlice)}`);
 	}
+
+	updateStatus (args: Record<string, string>)
+	{
+		const { weapon, newStatus } = args;
+		const display = this.statusDisplays[weapon];
+		const startingSlice = 19;
+		const endingSlice = 26;
+		const sliceLength = 5;
+
+		display.setText(`${display.text.slice(0, startingSlice)} ${newStatus.padEnd(sliceLength)} ${display.text.slice(endingSlice)}`);
+	}
+
+	updateHeat (args: Record<string, number>)
+	{
+		const { weapon, heat } = args;
+		const display = this.statusDisplays[weapon];
+		const startingSlice = 27;
+		const newHeatString = [...Array(heat - 1).fill('='), ['>']].join('').padEnd(8, '.');
+
+		display.setText(`${display.text.slice(0, startingSlice)}${newHeatString}]`);
+	}
+
 }
 
 export default UIManager;
