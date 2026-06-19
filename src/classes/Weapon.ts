@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { Game } from '../game/scenes/Game';
 
 export type WeaponStateArgs = {
-	docked: [scene: Game];
+	docked: [];
 	idle?: [];
 	deployed?: [scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container];
 	firing?: [target: string | null];
@@ -57,7 +57,7 @@ export class Weapon
 
 		if (this.states.docked) {
 			this.currentState = this.states.docked;
-			this.changeState('docked', this.scene);
+			this.changeState('docked');
 		}
 
 		this.tickAccumulator = 0;

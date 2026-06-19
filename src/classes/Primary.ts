@@ -1,6 +1,7 @@
 import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
 import { WeaponState, Weapon } from './Weapon';
+import { tickRate } from '../constants/tickRate';
 
 class IdleState extends WeaponState<'idle'>
 {
@@ -19,6 +20,23 @@ class FiringState extends WeaponState<'firing'>
 	exit () {}
 }
 
+class CooldownState extends WeaponState<'cooldown'>
+{
+	enter () {}
+	update (_time: number, delta: number)
+	{
+		this.weapon.tickAccumulator += delta;
+
+		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
+			this.weapon.tickAccumulator -= this.weapon.tickRate;
+
+			EventBus.emit('reload-complete');
+			this.weapon.changeState('idle');
+		}
+	}
+	exit () {}
+}
+
 class Primary extends Weapon
 {
 	constructor(scene: Game)
@@ -27,13 +45,19 @@ class Primary extends Weapon
 
 		this.states = {
 			idle: new IdleState(this),
-			firing: new FiringState(this)
+			firing: new FiringState(this),
+			cooldown: new CooldownState(this)
 		}
+
+		this.tickRate = tickRate * 2;
 
 		EventBus.on('primary-shot', () => {
 			const target = this.acquireTarget();
 
 			this.changeState('firing', target);
+		});
+		EventBus.on('reload-primary', () => {
+			this.changeState('cooldown');
 		});
 	}
 

@@ -71,7 +71,7 @@ class Turret extends Weapon
 			docked: new DockedState(this),
 			deployed: new DeployedState(this)
 		}
-		this.changeState('docked', scene);
+		this.changeState('docked');
 
 		const sprite = scene.add.sprite(16, 8, 'sprites', frame).setOrigin(0);
 		const targetingRange = scene.add.rectangle(0, 0, 32, 24, color, 0.55).setOrigin(0);
