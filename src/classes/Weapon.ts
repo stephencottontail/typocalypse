@@ -28,10 +28,7 @@ export abstract class WeaponState<K extends StateKey>
 export class DockedState extends WeaponState<'docked'>
 {
 	enter (): void {}
-	exit (): void
-	{
-		console.log('exiting docked');
-	}
+	exit (): void { console.log('exiting docked') }
 }
 
 export class Weapon

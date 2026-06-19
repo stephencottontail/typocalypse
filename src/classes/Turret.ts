@@ -19,7 +19,19 @@ class DeployedState extends WeaponState<'deployed'>
 			offsetX: -16,
 			offsetY: -8
 		});
+
+		EventBus.emit('update-weapon-status', { weapon: 'turret', newStatus: 'LEFT' });
+		EventBus.emit('log', {
+			content: [['Turret ready']]
+		});
+		this.weapon.changeState('idle');
 	}
+	exit () {}
+}
+
+class IdleState extends WeaponState<'idle'>
+{
+	enter () {}
 	update (_time: number, delta: number) {
 		let geId = '';
 		const position: Position = this.weapon.scene.gridEngine.getPosition('turret');
@@ -38,6 +50,10 @@ class DeployedState extends WeaponState<'deployed'>
 			this.weapon.ammo--;
 			EventBus.emit('update-ammo-display', { weapon: 'turret', newAmmoTotal: this.weapon.ammo });
 
+			if (this.weapon.ammo === 0) {
+				this.weapon.changeState('cooldown');
+			}
+
 			// TODO: add heat
 			
 			// check for target
@@ -52,11 +68,44 @@ class DeployedState extends WeaponState<'deployed'>
 			}
 
 			if (geId) {
-				EventBus.emit('turret-damage', geId);
+				this.weapon.changeState('firing', geId);
 			}
 		}
 	}
-	exit () { console.log('returning to dock') }
+	exit () {}
+}
+
+class FiringState extends WeaponState<'firing'>
+{
+	enter (target: string | null)
+	{
+		console.log('turret firing', target);
+		EventBus.emit('turret-damage', target);
+
+		this.weapon.changeState('idle');
+	}
+	exit () {}
+}
+
+class CooldownState extends WeaponState<'cooldown'>
+{
+	enter () { console.log('turret entering cooldown') }
+	update (_time: number, delta: number)
+	{
+		console.log('turret', this.weapon.tickRate);
+		this.weapon.tickAccumulator += delta;
+
+		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
+			this.weapon.tickAccumulator -= this.weapon.tickRate;
+
+			EventBus.emit('reload-complete', {
+				weapon: 'turret',
+				newAmmoTotal: TURRET
+			});
+			this.weapon.changeState('idle');
+		}
+	}
+	exit () {}
 }
 
 class Turret extends Weapon
@@ -69,7 +118,10 @@ class Turret extends Weapon
 
 		this.states = {
 			docked: new DockedState(this),
-			deployed: new DeployedState(this)
+			deployed: new DeployedState(this),
+			idle: new IdleState(this),
+			firing: new FiringState(this),
+			cooldown: new CooldownState(this)
 		}
 		this.changeState('docked');
 

@@ -52,11 +52,14 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 
 		this.primaryWords = scene.generator.getWords(Ammo.PRIMARY);
 		EventBus.emit('load-primary', { words: this.primaryWords });
-		EventBus.on('reload-complete', () => {
-			this.primaryWords = scene.generator.getWords(Ammo.PRIMARY);
-			this.counter = 0;
+		EventBus.on('reload-complete', (args: Record<string, string | number>) => {
+			const { weapon } = args;
+			if (weapon === 'primary') {
+				this.primaryWords = scene.generator.getWords(Ammo.PRIMARY);
+				this.counter = 0;
 
-			EventBus.emit('load-primary', { words: this.primaryWords });
+				EventBus.emit('load-primary', { words: this.primaryWords });
+			}
 		});
 	}
 
@@ -116,10 +119,10 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 					const deployArgs: DeployArgs = {
 						location: inputParts[3]
 					};
-					this.events.emit(`deploy-${inputParts[2]}`, deployArgs);
 					this.events.emit('log', {
 						content: [['Deploying turret...']]
 					});
+					this.events.emit(`deploy-${inputParts[2]}`, deployArgs);
 				}
 
 				this.resetDisplay();

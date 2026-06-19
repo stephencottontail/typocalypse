@@ -39,6 +39,10 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 			this.updateAmmo(input);
 		});
 
+		this.events.on('update-weapon-status', (input: Record<string, string>) => {
+			this.updateStatus(input);
+		});
+
 		this.events.on('load-primary', (input: Record<string, string[]>) => {
 			const { words } = input;
 
@@ -52,8 +56,8 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 			this.echoText.setText('PRIMARY: RELOADING');
 		});
 
-		this.events.on('reload-complete', () => {
-			this.updateAmmo({ weapon: 'primary', newAmmoTotal: Ammo.PRIMARY });
+		this.events.on('reload-complete', (args: Record<string, string | number>) => {
+			this.updateAmmo(args);
 		});
 
 		this.events.on('log', (input: Record<string, string[]>) => {

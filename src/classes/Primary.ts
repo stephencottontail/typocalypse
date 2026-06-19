@@ -1,6 +1,7 @@
 import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
 import { WeaponState, Weapon } from './Weapon';
+import { PRIMARY } from '../constants/ammo';
 import { tickRate } from '../constants/tickRate';
 
 class IdleState extends WeaponState<'idle'>
@@ -30,7 +31,10 @@ class CooldownState extends WeaponState<'cooldown'>
 		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
 			this.weapon.tickAccumulator -= this.weapon.tickRate;
 
-			EventBus.emit('reload-complete');
+			EventBus.emit('reload-complete', {
+				weapon: 'primary',
+				newAmmoTotal: PRIMARY
+			});
 			this.weapon.changeState('idle');
 		}
 	}
