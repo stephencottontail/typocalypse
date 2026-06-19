@@ -14,6 +14,8 @@ import { getSpriteByPosition } from '../utils/getSpriteByPosition';
 // K: BOTTOM_RIGHT
 // L: INDICATOR
 // M: ENDPOINT
+// N: LEFT_T
+// O: RIGHT_T
 
 export const _: number = 0;
 export const q: number = getSpriteByPosition([7, 1]);
@@ -41,4 +43,6 @@ export const J: number = getSpriteByPosition([12, 4]);
 export const K: number = getSpriteByPosition([12, 5]);
 export const L: number = getSpriteByPosition([0, 10]);
 export const M: number = getSpriteByPosition([1, 0]);
+export const N: number = getSpriteByPosition([11, 3]);
+export const O: number = getSpriteByPosition([11, 5]);
 

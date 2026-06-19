@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
+import { EventBus } from '../../classes/EventBus';
 import Primary from '../../classes/Primary';
 import Turret from '../../classes/Turret';
 import WordGenerator from '../../classes/WordGenerator';
@@ -9,6 +10,7 @@ import { tickRate } from '../../constants/tickRate';
 import paths from '../../data/paths';
 import EnemyManager from '../../plugins/EnemyManager';
 import TypingManager from '../../plugins/TypingManager';
+import UIManager from '../../plugins/UIManager';
 import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
 import { getSpriteByPosition } from '../../utils/getSpriteByPosition';
 
@@ -16,6 +18,7 @@ export class Game extends Phaser.Scene
 {
 	private typingManager: TypingManager;
 	enemyManager: EnemyManager;
+	uiManager: UIManager;
 	generator!: WordGenerator;
 	gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
@@ -40,12 +43,29 @@ export class Game extends Phaser.Scene
 
 		// enemy spawning
 		if (this.ticks === 1) {
+			EventBus.emit('log', {
+				content: [
+					['bbbb incoming...']
+				]
+			});
+		}
+
+		if (this.ticks === 2) {
 			this.enemyManager.spawn();
 		}
 
 		if (this.ticks % 1 === 0 && this.temp) {
 			this.enemyManager.move();
 		}			
+	}
+
+	preload ()
+	{
+		this.load.scenePlugin({
+			key: 'uiManager', 
+			url: UIManager,
+			sceneKey: 'uiManager' 
+		})
 	}
 
 	create ()
@@ -58,8 +78,23 @@ export class Game extends Phaser.Scene
 		this.turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
 		this.primary = new Primary(this);
 
+		this.uiManager.create();
 		this.typingManager.create();
 		this.enemyManager.create();
+
+		EventBus.emit('log', {
+			content: [
+				['MechOS 3.14v24'],
+				['(c) 2089 Apollo Corp.'],
+				[''],
+				['POWER'],
+				['BAT: [==============>]'],
+				['PWR: [FAIL...........]'],
+				[''],
+				['System Ready'],
+				['']
+			]
+		});
 
 		const choice = Math.floor(Math.random() * Object.values(paths).length);
 		this.pathData = paths[choice];
@@ -83,7 +118,6 @@ export class Game extends Phaser.Scene
 			}
 		});
 
-		//const sprite = this.add.sprite(-100, -100, 'sprites', getSpriteByPosition([5, 4]));
 		const gridConfig: GridEngineConfig = {
 			characters: []
 		};

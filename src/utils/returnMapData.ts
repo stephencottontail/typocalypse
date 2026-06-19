@@ -1,16 +1,16 @@
 import * as Phaser from 'phaser';
 import * as _ from '../constants/boxDrawing';
 import { endpoints } from '../constants/positions';
-import { spacer, topBar, middle, bottomBar } from './boxDrawingHelpers';
+import { spacer, topBar, dividerTop, dividerMiddle, dividerBottom, middle, bottomBar } from './boxDrawingHelpers';
 
 export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Vector2Like> => {
 	const endX: number = endpoints.end.x;
 	const endY: number = endpoints.end.y;
 	// Note: We need to offset the `y` value because `sequence` assumes
-	// the coordinates cover the entire grid, but `path` slots in 3 rows
-	// from the top. In other words, the 0th row of `path` is the 3rd row
+	// the coordinates cover the entire grid, but `path` slots in 10 rows
+	// from the top. In other words, the 0th row of `path` is the 10th row
 	// of the whole grid.
-	const Y_OFFSET: number = 3;
+	const Y_OFFSET: number = 10;
 	// Carelessly assume the first step is always to the right
 	let delta: Phaser.Types.Math.Vector2Like = { x: 1, y: 0 }; 
 	let sequence = [];
@@ -57,17 +57,18 @@ export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Ve
 
 export const returnMapData = (path: number[][]): number[][] => {
 	return [
-		[...topBar(23), ...spacer(1), ...topBar(16)],
-		[...middle(23), ...spacer(1), ...middle(16)],
-		[...middle(23), ...spacer(1), ...middle(16)],
-		...path,
-		[...middle(23), ...spacer(1), ...middle(16)],
-		[...middle(23), ...spacer(1), ...middle(16)],
-		[...bottomBar(23), ...spacer(1), ...bottomBar(16)],
 		[...topBar(40)],
 		[...middle(40)],
-		[...middle(40)],
-		[...middle(40)],
+		[...dividerTop(15)],
+		[...dividerMiddle(15)],
+		[...dividerMiddle(15)],
+		[...dividerMiddle(15)],
+		[...dividerMiddle(15)],
+		[...dividerMiddle(15)],
+		[...dividerMiddle(15)],
+		[_.A, ...spacer(14), _.N, ...Array(23).fill(_.B), _.O],
+		...path,
+		[...dividerBottom(15)],
 		[...middle(40)],
 		[...middle(40)],
 		[...middle(40)],
