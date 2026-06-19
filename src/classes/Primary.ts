@@ -26,7 +26,7 @@ class FiringState extends WeaponState<'firing'>
 	exit () {}
 }
 
-class CooldownState extends WeaponState<'cooldown'>
+class ReloadingState extends WeaponState<'reloading'>
 {
 	enter () {
 		EventBus.emit('update-weapon-status', {
@@ -60,7 +60,7 @@ class Primary extends Weapon
 		this.states = {
 			idle: new IdleState(this),
 			firing: new FiringState(this),
-			cooldown: new CooldownState(this)
+			reloading: new ReloadingState(this)
 		}
 
 		this.tickRate = tickRate * 2;
@@ -71,7 +71,7 @@ class Primary extends Weapon
 			this.changeState('firing', target);
 		});
 		EventBus.on('reload-primary', () => {
-			this.changeState('cooldown');
+			this.changeState('reloading');
 		});
 	}
 

@@ -53,7 +53,7 @@ class IdleState extends WeaponState<'idle'>
 			EventBus.emit('update-ammo-display', { weapon: 'turret', newAmmoTotal: this.weapon.ammo });
 
 			if (this.weapon.ammo === 0) {
-				this.weapon.changeState('cooldown');
+				this.weapon.changeState('reloading');
 			}
 
 			// TODO: add heat
@@ -89,7 +89,7 @@ class FiringState extends WeaponState<'firing'>
 	exit () {}
 }
 
-class CooldownState extends WeaponState<'cooldown'>
+class ReloadingState extends WeaponState<'reloading'>
 {
 	enter () {
 		EventBus.emit('update-weapon-status', {
@@ -128,7 +128,7 @@ class Turret extends Weapon
 			deployed: new DeployedState(this),
 			idle: new IdleState(this),
 			firing: new FiringState(this),
-			cooldown: new CooldownState(this)
+			reloading: new ReloadingState(this)
 		}
 		this.changeState('docked');
 

@@ -6,6 +6,7 @@ export type WeaponStateArgs = {
 	idle?: [];
 	deployed?: [scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container];
 	firing?: [target: string | null];
+	reloading?: [];
 	cooldown?: [];
 }
 
