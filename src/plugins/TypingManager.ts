@@ -1,13 +1,9 @@
 import * as Phaser from 'phaser';
-import { EventBus } from '../classes/EventBus';
+import { type DeployArgs, EventBus } from '../classes/EventBus';
 import { prompt } from '../constants/positions';
 import * as Ammo from '../constants/ammo';
 import { Game } from '../game/scenes/Game';
 import tileToWorldXY from '../utils/tileToWorldXY';
-
-export type DeployArgs = {
-	location: string;
-}
 
 class TypingManager extends Phaser.Plugins.ScenePlugin
 {
@@ -52,14 +48,11 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 
 		this.primaryWords = scene.generator.getWords(Ammo.PRIMARY);
 		EventBus.emit('load-primary', { words: this.primaryWords });
-		EventBus.on('reload-complete', (args: Record<string, string | number>) => {
-			const { weapon } = args;
-			if (weapon === 'primary') {
-				this.primaryWords = scene.generator.getWords(Ammo.PRIMARY);
-				this.counter = 0;
+		EventBus.on('reload-primary-complete', () => {
+			this.primaryWords = scene.generator.getWords(Ammo.PRIMARY);
+			this.counter = 0;
 
-				EventBus.emit('load-primary', { words: this.primaryWords });
-			}
+			EventBus.emit('load-primary', { words: this.primaryWords });
 		});
 	}
 
@@ -138,7 +131,7 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 				if (this.validWeaponCommand(inputParts)) {
 					this.counter++;
 
-					this.events.emit('primary-shot');
+					this.events.emit('shot-primary');
 					this.events.emit('update-ammo-display', { weapon: 'primary', newAmmoTotal: Ammo.PRIMARY - this.counter });
 
 					if (this.counter !== this.primaryWords.length) {

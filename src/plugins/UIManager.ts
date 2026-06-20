@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { EventBus } from '../classes/EventBus';
+import { type WeaponAmmoArgs, EventBus } from '../classes/EventBus';
 import * as Ammo from '../constants/ammo';
 import { Game } from '../game/scenes/Game';
 
@@ -8,7 +8,6 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 	TEXT_WIDTH: number;
 	MAX_LOG_LENGTH: number;
 	scene: Phaser.Scene;
-	events: Phaser.Events.EventEmitter;
 	group: Phaser.GameObjects.Group;
 	logText: string[];
 	logDisplay: Phaser.GameObjects.BitmapText;
@@ -33,17 +32,15 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 
 	boot ()
 	{
-		this.events = EventBus;
-
-		this.events.on('update-ammo-display', (input: Record<string, number>) => {
+		EventBus.on('update-ammo-display', (input: WeaponAmmoArgs) => {
 			this.updateAmmo(input);
 		});
 
-		this.events.on('update-weapon-status', (input: Record<string, string>) => {
+		EventBus.on('update-weapon-status', (input: Record<string, string>) => {
 			this.updateStatus(input);
 		});
 
-		this.events.on('load-primary', (input: Record<string, string[]>) => {
+		EventBus.on('load-primary', (input: Record<string, string[]>) => {
 			const { words } = input;
 
 			this.word = words[this.counter];
@@ -52,15 +49,11 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 			this.echoText.setText(`PRIMARY: [${this.word}] -> next (${this.nextWord})`);
 		});
 
-		this.events.on('reload-primary', () => {
+		EventBus.on('reload-primary', () => {
 			this.echoText.setText('PRIMARY: RELOADING');
 		});
 
-		this.events.on('reload-complete', (args: Record<string, string | number>) => {
-			this.updateAmmo(args);
-		});
-
-		this.events.on('log', (input: Record<string, string[]>) => {
+		EventBus.on('log', (input: Record<string, string[]>) => {
 			const { content } = input;
 
 			this.logText.push(...content);
@@ -99,7 +92,7 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		this.group.setTint(0xffffff).setDepth(1000);
 	}
 
-	updateAmmo (input: Record<string, string | number>)
+	updateAmmo (input: WeaponAmmoArgs)
 	{
 		const { weapon, newAmmoTotal } = input;
 		const display = this.statusDisplays[weapon];

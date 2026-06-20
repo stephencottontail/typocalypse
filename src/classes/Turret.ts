@@ -1,12 +1,12 @@
 import * as Phaser from 'phaser';
 import { type Position } from 'grid-engine';
+import { type DeployArgs } from '../classes/EventBus';
 import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
 import { WeaponState, DockedState, Weapon } from './Weapon';
 import { TURRET } from '../constants/ammo';
 import { towers } from '../constants/positions';
 import { tickRate } from '../constants/tickRate';
-import { type DeployArgs } from '../plugins/TypingManager';
 
 class DeployedState extends WeaponState<'deployed'>
 {
@@ -82,7 +82,7 @@ class FiringState extends WeaponState<'firing'>
 	enter (target: string | null)
 	{
 		console.log('turret firing', target);
-		EventBus.emit('turret-damage', target);
+		EventBus.emit('damage-turret', target);
 
 		this.weapon.changeState('idle');
 	}
@@ -104,7 +104,7 @@ class ReloadingState extends WeaponState<'reloading'>
 		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
 			this.weapon.tickAccumulator -= this.weapon.tickRate;
 
-			EventBus.emit('reload-complete', {
+			EventBus.emit('update-ammo-display', {
 				weapon: 'turret',
 				newAmmoTotal: TURRET
 			});

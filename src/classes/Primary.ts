@@ -19,7 +19,7 @@ class FiringState extends WeaponState<'firing'>
 {
 	enter (target: string | null)
 	{
-		EventBus.emit('primary-damage', target);
+		EventBus.emit('damage-primary', target);
 
 		this.weapon.changeState('idle');
 	}
@@ -41,10 +41,11 @@ class ReloadingState extends WeaponState<'reloading'>
 		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
 			this.weapon.tickAccumulator -= this.weapon.tickRate;
 
-			EventBus.emit('reload-complete', {
+			EventBus.emit('update-ammo-display', {
 				weapon: 'primary',
 				newAmmoTotal: PRIMARY
 			});
+			EventBus.emit('reload-primary-complete');
 			this.weapon.changeState('idle');
 		}
 	}
@@ -65,7 +66,7 @@ class Primary extends Weapon
 
 		this.tickRate = tickRate * 2;
 
-		EventBus.on('primary-shot', () => {
+		EventBus.on('shot-primary', () => {
 			const target = this.acquireTarget();
 
 			this.changeState('firing', target);
