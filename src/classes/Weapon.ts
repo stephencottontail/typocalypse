@@ -45,6 +45,7 @@ export class Weapon
 	maxAmmo: number;
 	key: string;
 	range: number[][];
+	affectedTiles: Set<string>;
 	MAX_HEAT: number;
 	HEAT_DISPLAY_SEGMENTS: number;
 	scene: Game;

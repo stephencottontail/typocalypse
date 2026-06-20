@@ -54,7 +54,7 @@ class ReloadingState extends WeaponState<'reloading'>
 
 class Primary extends Weapon
 {
-	constructor(scene: Game)
+	constructor (scene: Game)
 	{
 		super(scene);
 
@@ -78,14 +78,8 @@ class Primary extends Weapon
 
 	acquireTarget (): string | null
 	{
-		const length = 20;
 		const enemies = this.scene.enemyManager.getRegistry();
-		const sorted = new Map(
-			[...enemies]
-				.filter(([_, v]) => v.progress < length)
-				.sort((a, b) => b[1].progress - a[1].progress)
-		);
-		const enemy = sorted.values().next();
+		const enemy = enemies.values().next();
 
 		if (enemy !== null && enemy.value !== undefined) {
 			return enemy.value.id;

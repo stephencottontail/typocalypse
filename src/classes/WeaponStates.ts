@@ -1,12 +1,12 @@
 import * as Phaser from 'phaser';
-import { type Position } from 'grid-engine';
 import { EventBus } from './EventBus';
 import { WeaponState } from './Weapon';
 import { Game } from '../game/scenes/Game';
 
 export class DeployedState extends WeaponState<'deployed'>
 {
-	enter (scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container) {
+	enter (scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container)
+	{
 		scene.gridEngine.addCharacter({
 			id: this.weapon.key,
 			labels: ['weapon'],
@@ -14,6 +14,10 @@ export class DeployedState extends WeaponState<'deployed'>
 			startPosition: location,
 			offsetX: -16,
 			offsetY: -8
+		});
+
+		this.weapon.range.forEach((tile) => {
+			this.weapon.affectedTiles.add(`${location.x + tile[0]},${location.y + tile[1]}`);
 		});
 
 		EventBus.emit('log', {
@@ -33,9 +37,11 @@ export class IdleState extends WeaponState<'idle'>
 			newStatus: 'OUT'
 		});
 	}
-	update (_time: number, delta: number) {
+	update (_time: number, delta: number)
+	{
 		let geId = '';
-		const position: Position = this.weapon.scene.gridEngine.getPosition(this.weapon.key);
+		const registryValues = this.weapon.scene.enemyManager.getRegistry().values();
+		let step = registryValues.next();
 
 		this.weapon.tickAccumulator += delta;
 
@@ -52,14 +58,15 @@ export class IdleState extends WeaponState<'idle'>
 				this.weapon.changeState('cooldown');
 			}
 
-			for (let i = 0; i < this.weapon.range.length; i++) {
-				const tile = { x: position.x + this.weapon.range[i][0], y: position.y + this.weapon.range[i][1] };
-				const characters = this.weapon.scene.gridEngine.getCharactersAt(tile);
+			while (!step.done) {
+				const position = this.weapon.scene.mapSequence[step.value.progress];
 
-				if (characters.length !== 0 && characters[0].startsWith('e_')) {
-					geId = characters[0];
+				if (this.weapon.affectedTiles.has(`${position.x},${position.y}`)) {
+					geId = step.value.id;
 					break;
 				}
+
+				step = registryValues.next();
 			}
 
 			if (geId) {
@@ -89,7 +96,8 @@ export class FiringState extends WeaponState<'firing'>
 
 export class ReloadingState extends WeaponState<'reloading'>
 {
-	enter () {
+	enter ()
+	{
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,
 			newStatus: 'RLD'
