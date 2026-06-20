@@ -40,6 +40,8 @@ export class Weapon
 	tickRate: number;
 	heat: number;
 	heatRate: number;
+	MAX_HEAT: number;
+	HEAT_DISPLAY_SEGMENTS: number;
 	ammo: number;
 	scene: Game;
 	color: number;
@@ -59,6 +61,9 @@ export class Weapon
 			this.currentState = this.states.docked;
 			this.changeState('docked');
 		}
+
+		this.MAX_HEAT = 100;
+		this.HEAT_DISPLAY_SEGMENTS = 8;
 
 		this.tickAccumulator = 0;
 		scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);

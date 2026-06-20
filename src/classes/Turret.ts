@@ -48,11 +48,12 @@ class IdleState extends WeaponState<'idle'>
 		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
 			this.weapon.tickAccumulator -= this.weapon.tickRate;
 
-			// TODO: add heat
 			this.weapon.heat += this.weapon.heatRate;
-			EventBus.emit('update-heat-display', { weapon: 'turret', heat: Math.floor((this.weapon.heat / 100) * 8) });
+			EventBus.emit('update-heat-display', { 
+				weapon: 'turret', 
+				heat: Math.floor((this.weapon.heat / this.weapon.MAX_HEAT) * this.weapon.HEAT_DISPLAY_SEGMENTS)
+			});
 			
-			// check for target
 			for (let i = 0; i < range.length; i++) {
 				const tile = { x: position.x + range[i][0], y: position.y + range[i][1] };
 				const characters = this.weapon.scene.gridEngine.getCharactersAt(tile);

@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { type WeaponAmmoArgs, type WeaponHeatArgs, EventBus } from '../classes/EventBus';
+import { OK, WARN, FAIL } from '../constants';
 import * as Ammo from '../constants/ammo';
 import { Game } from '../game/scenes/Game';
 
@@ -126,8 +127,15 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		const heatArrow = heat === 0 ? ['>'] : [...Array(heat).fill('='), '>'];
 		const newHeatString = heatArrow.join('').padEnd(8, '.');
 
-		console.log(heatArrow);
 		display.setText(`${display.text.slice(0, startingSlice)}${newHeatString}]`);
+
+		if (heat > 6) {
+			display.setCharacterTint(startingSlice, heat, 1, FAIL);
+		} else if (heat >= 4 && heat <=6 ) {
+			display.setCharacterTint(startingSlice, heat, 1, WARN);
+		} else {
+			display.setCharacterTint(startingSlice, heat, 1, OK);
+		}
 	}
 
 }
