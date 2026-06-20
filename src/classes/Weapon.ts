@@ -38,10 +38,12 @@ export class Weapon
 	private currentState: WeaponState<StateKey>;
 	tickAccumulator: number;
 	tickRate: number;
+	heat: number;
+	heatRate: number;
+	ammo: number;
 	scene: Game;
 	color: number;
 	frame: number;
-	ammo: number;
 
 	constructor (scene: Game, color = 0xffffff, frame = 1)
 	{

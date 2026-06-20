@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { type WeaponAmmoArgs, EventBus } from '../classes/EventBus';
+import { type WeaponAmmoArgs, type WeaponHeatArgs, EventBus } from '../classes/EventBus';
 import * as Ammo from '../constants/ammo';
 import { Game } from '../game/scenes/Game';
 
@@ -40,6 +40,11 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 			this.updateStatus(input);
 		});
 
+		EventBus.on('update-heat-display', (input: WeaponHeatArgs) => {
+			this.updateHeat(input);
+		});
+
+		
 		EventBus.on('load-primary', (input: Record<string, string[]>) => {
 			const { words } = input;
 
@@ -113,13 +118,15 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		display.setText(`${display.text.slice(0, startingSlice)} ${newStatus.padEnd(sliceLength)} ${display.text.slice(endingSlice)}`);
 	}
 
-	updateHeat (args: Record<string, number>)
+	updateHeat (args: WeaponHeatArgs)
 	{
 		const { weapon, heat } = args;
 		const display = this.statusDisplays[weapon];
 		const startingSlice = 27;
-		const newHeatString = [...Array(heat - 1).fill('='), ['>']].join('').padEnd(8, '.');
+		const heatArrow = heat === 0 ? ['>'] : [...Array(heat).fill('='), '>'];
+		const newHeatString = heatArrow.join('').padEnd(8, '.');
 
+		console.log(heatArrow);
 		display.setText(`${display.text.slice(0, startingSlice)}${newHeatString}]`);
 	}
 

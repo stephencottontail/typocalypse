@@ -10,6 +10,11 @@ export type WeaponAmmoArgs = {
 	newAmmoTotal: number;
 }
 
+export type WeaponHeatArgs = {
+	weapon: string;
+	heat: number;
+}
+
 export type DeployArgs = {
 	location: string;
 }
@@ -18,6 +23,7 @@ interface EventMap {
 	'log': (args: Record<'content', string[][]>) => void;
 	'update-weapon-status': (args: WeaponStatusArgs) => void;
 	'update-ammo-display': (args: WeaponAmmoArgs) => void;
+	'update-heat-display': (args: WeaponHeatArgs) => void;
 	'deploy-turret': (args: DeployArgs) => void;
 	'damage-turret': (args: string) => void;
 	'load-primary': (args: Record<string, string[]>) => void;

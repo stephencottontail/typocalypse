@@ -32,7 +32,7 @@ class IdleState extends WeaponState<'idle'>
 {
 	enter () 
 	{
-		EventBus.emit('update-weapon-status', { weapon: 'turret', newStatus: 'LEFT' });
+		EventBus.emit('update-weapon-status', { weapon: 'turret', newStatus: 'OUT' });
 	}
 	update (_time: number, delta: number) {
 		let geId = '';
@@ -48,15 +48,9 @@ class IdleState extends WeaponState<'idle'>
 		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
 			this.weapon.tickAccumulator -= this.weapon.tickRate;
 
-			// TODO: check for empty
-			this.weapon.ammo--;
-			EventBus.emit('update-ammo-display', { weapon: 'turret', newAmmoTotal: this.weapon.ammo });
-
-			if (this.weapon.ammo === 0) {
-				this.weapon.changeState('reloading');
-			}
-
 			// TODO: add heat
+			this.weapon.heat += this.weapon.heatRate;
+			EventBus.emit('update-heat-display', { weapon: 'turret', heat: Math.floor((this.weapon.heat / 100) * 8) });
 			
 			// check for target
 			for (let i = 0; i < range.length; i++) {
@@ -81,9 +75,14 @@ class FiringState extends WeaponState<'firing'>
 {
 	enter (target: string | null)
 	{
-		console.log('turret firing', target);
-		EventBus.emit('damage-turret', target);
+		this.weapon.ammo--;
+		EventBus.emit('update-ammo-display', { weapon: 'turret', newAmmoTotal: this.weapon.ammo });
 
+		if (this.weapon.ammo === 0) {
+			this.weapon.changeState('reloading');
+		}
+
+		EventBus.emit('damage-turret', target);
 		this.weapon.changeState('idle');
 	}
 	exit () {}
@@ -137,6 +136,8 @@ class Turret extends Weapon
 		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]);
 
 		this.tickRate = tickRate * 2;
+		this.heat = 0;
+		this.heatRate = 5;
 		this.ammo = TURRET;
 
 		EventBus.on('deploy-turret', (input: DeployArgs) => {
