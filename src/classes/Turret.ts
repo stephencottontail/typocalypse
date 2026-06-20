@@ -53,7 +53,11 @@ class IdleState extends WeaponState<'idle'>
 				weapon: 'turret', 
 				heat: Math.floor((this.weapon.heat / this.weapon.MAX_HEAT) * this.weapon.HEAT_DISPLAY_SEGMENTS)
 			});
-			
+
+			if (this.weapon.heat >= this.weapon.MAX_HEAT) {
+				this.weapon.changeState('cooldown');
+			}
+
 			for (let i = 0; i < range.length; i++) {
 				const tile = { x: position.x + range[i][0], y: position.y + range[i][1] };
 				const characters = this.weapon.scene.gridEngine.getCharactersAt(tile);
@@ -115,6 +119,36 @@ class ReloadingState extends WeaponState<'reloading'>
 	exit () {}
 }
 
+class CooldownState extends WeaponState<'cooldown'>
+{
+	enter ()
+	{
+		EventBus.emit('update-weapon-status', {
+			weapon: 'turret',
+			newStatus: 'COOL'
+		});
+	}
+	update (_time: number, delta: number)
+	{
+		this.weapon.tickAccumulator += delta;
+
+		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
+			this.weapon.tickAccumulator -= this.weapon.tickRate;
+
+			this.weapon.heat = Math.max(0, this.weapon.heat - this.weapon.cooldownRate);
+			EventBus.emit('update-heat-display', { 
+				weapon: 'turret', 
+				heat: Math.floor((this.weapon.heat / this.weapon.MAX_HEAT) * this.weapon.HEAT_DISPLAY_SEGMENTS)
+			});
+
+			if (this.weapon.heat === 0) {
+				this.weapon.changeState('idle');
+			}
+		}
+	}
+	exit () {}
+}
+
 class Turret extends Weapon
 {
 	sprite: Phaser.GameObjects.Container;
@@ -128,7 +162,8 @@ class Turret extends Weapon
 			deployed: new DeployedState(this),
 			idle: new IdleState(this),
 			firing: new FiringState(this),
-			reloading: new ReloadingState(this)
+			reloading: new ReloadingState(this),
+			cooldown: new CooldownState(this)
 		}
 		this.changeState('docked');
 
@@ -139,6 +174,7 @@ class Turret extends Weapon
 		this.tickRate = tickRate * 2;
 		this.heat = 0;
 		this.heatRate = 5;
+		this.cooldownRate = 18;
 		this.ammo = TURRET;
 
 		EventBus.on('deploy-turret', (input: DeployArgs) => {

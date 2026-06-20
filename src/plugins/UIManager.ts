@@ -91,7 +91,7 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 
 		this.statusDisplays = {
 			'primary': scene.add.bitmapText(16*8 + 2, 25 + 6, 'five', `  P: AMMO: ${Ammo.PRIMARY}  STAT: FRONT           `).setTintMode(Phaser.TintModes.FILL),
-			'turret': scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${Ammo.TURRET}  STAT: DOCK  [>.......]`).setTintMode(Phaser.TintModes.FILL)
+			'turret': scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${Ammo.TURRET}  STAT: DOCK  [>.......]`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(27, 3, 1, OK).setCharacterTint(30, 3, 2, WARN).setCharacterTint(33, 2, 1, FAIL)
 		};
 
 		this.group.addMultiple([headerText, this.logDisplay, this.htopText, this.statusDisplays.primary, this.statusDisplays.turret, this.echoText], true);
@@ -128,16 +128,7 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		const newHeatString = heatArrow.join('').padEnd(8, '.');
 
 		display.setText(`${display.text.slice(0, startingSlice)}${newHeatString}]`);
-
-		if (heat > 6) {
-			display.setCharacterTint(startingSlice, heat, 1, FAIL);
-		} else if (heat >= 4 && heat <=6 ) {
-			display.setCharacterTint(startingSlice, heat, 1, WARN);
-		} else {
-			display.setCharacterTint(startingSlice, heat, 1, OK);
-		}
 	}
-
 }
 
 export default UIManager;

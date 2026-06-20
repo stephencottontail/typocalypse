@@ -40,6 +40,7 @@ export class Weapon
 	tickRate: number;
 	heat: number;
 	heatRate: number;
+	cooldownRate: number;
 	MAX_HEAT: number;
 	HEAT_DISPLAY_SEGMENTS: number;
 	ammo: number;
@@ -63,7 +64,7 @@ export class Weapon
 		}
 
 		this.MAX_HEAT = 100;
-		this.HEAT_DISPLAY_SEGMENTS = 8;
+		this.HEAT_DISPLAY_SEGMENTS = 7;
 
 		this.tickAccumulator = 0;
 		scene.events.on(Phaser.Scenes.Events.UPDATE, this.update, this);
