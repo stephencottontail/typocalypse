@@ -41,9 +41,12 @@ export class Weapon
 	heat: number;
 	heatRate: number;
 	cooldownRate: number;
+	ammo: number;
+	maxAmmo: number;
+	key: string;
+	range: number[][];
 	MAX_HEAT: number;
 	HEAT_DISPLAY_SEGMENTS: number;
-	ammo: number;
 	scene: Game;
 	color: number;
 	frame: number;

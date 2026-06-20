@@ -113,7 +113,7 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 						location: inputParts[3]
 					};
 					this.events.emit('log', {
-						content: [['Deploying turret...']]
+						content: [['Deploying TURRET...']]
 					});
 					this.events.emit(`deploy-${inputParts[2]}`, deployArgs);
 				}
