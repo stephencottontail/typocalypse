@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { EventBus } from './EventBus';
 import { WeaponState } from './Weapon';
 import { Game } from '../game/scenes/Game';
+import { tickRate } from '../constants/tickRate';
 
 export class DeployedState extends WeaponState<'deployed'>
 {
@@ -15,6 +16,9 @@ export class DeployedState extends WeaponState<'deployed'>
 			offsetX: -16,
 			offsetY: -8
 		});
+
+		this.weapon.deployTime = scene.time.now;
+		this.weapon.nextTickTime = (Math.floor(this.weapon.deployTime / tickRate) + 2) * tickRate;
 
 		this.weapon.range.forEach((tile) => {
 			this.weapon.affectedTiles.add(`${location.x + tile[0]},${location.y + tile[1]}`);
@@ -37,17 +41,13 @@ export class IdleState extends WeaponState<'idle'>
 			newStatus: 'OUT'
 		});
 	}
-	update (_time: number, delta: number)
+	update (time: number)
 	{
 		let geId = '';
 		const registryValues = this.weapon.scene.enemyManager.getRegistry().values();
 		let step = registryValues.next();
 
-		this.weapon.tickAccumulator += delta;
-
-		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
-			this.weapon.tickAccumulator -= this.weapon.tickRate;
-
+		if (time >= this.weapon.nextTickTime) {
 			this.weapon.heat += this.weapon.heatRate;
 			EventBus.emit('update-heat-display', { 
 				weapon: this.weapon.key, 
@@ -61,6 +61,7 @@ export class IdleState extends WeaponState<'idle'>
 			while (!step.done) {
 				const position = this.weapon.scene.mapSequence[step.value.progress];
 
+				console.log(`${step.value.id} is at ${position.x},${position.y}`);
 				if (this.weapon.affectedTiles.has(`${position.x},${position.y}`)) {
 					geId = step.value.id;
 					break;
@@ -72,6 +73,8 @@ export class IdleState extends WeaponState<'idle'>
 			if (geId) {
 				this.weapon.changeState('firing', geId);
 			}
+
+			this.weapon.nextTickTime += this.weapon.tickRate;
 		}
 	}
 	exit () {}

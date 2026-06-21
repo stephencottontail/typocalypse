@@ -31,6 +31,7 @@ class Turret extends Weapon
 		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]);
 
 		this.tickRate = tickRate * 2;
+
 		this.heat = 0;
 		this.heatRate = 5;
 		this.cooldownRate = 18;

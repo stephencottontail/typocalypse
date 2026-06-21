@@ -38,6 +38,8 @@ export class Weapon
 	private currentState: WeaponState<StateKey>;
 	tickAccumulator: number;
 	tickRate: number;
+	deployTime: number;
+	nextTickTime: number;
 	heat: number;
 	heatRate: number;
 	cooldownRate: number;

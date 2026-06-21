@@ -52,7 +52,8 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 		for (let i = 0; i < count; i++ ) {
 			const sprite = this.group.get(0, 0, 'sprites', getSpriteByPosition([6, 2]));
-			const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
+			//const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
+			const geId = ['blinky', 'pinky', 'inky', 'clyde'][i];
 			const health = 3;
 			const progress = count - i;
 
@@ -79,6 +80,7 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this._enemyRegistry.forEach((v, k) => {
 			const nextStep = v.progress + 1;
 
+			scene.gridEngine.setPosition(k, scene.mapSequence[nextStep]);
 			this._enemyRegistry.set(k, {
 				...v,
 				progress: nextStep
@@ -88,8 +90,6 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 				console.log('reached the base, that\'s a 50 DKP minus');
 				this.removeAll();
 				scene.temp = false;
-			} else {
-				scene.gridEngine.setPosition(k, scene.mapSequence[v.progress]);
 			}
 		});
 	}
