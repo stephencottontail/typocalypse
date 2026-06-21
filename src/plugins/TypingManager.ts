@@ -16,6 +16,7 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 	primary: Phaser.GameObjects.BitmapText;
 	primaryWords: string[];
 	counter: number;
+	validWeapons: string[];
 
 	constructor (scene: Game, pluginManager: Phaser.Plugins.PluginManager, pluginKey: string)
 	{
@@ -36,6 +37,7 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 		const coords = tileToWorldXY(prompt);
 
 		this.counter = 0;
+		this.validWeapons = ['turret'];
 
 		this.promptStart = '# ';
 		this.promptEnd = '_';
@@ -113,7 +115,7 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 						location: inputParts[3]
 					};
 					this.events.emit('log', {
-						content: [['Deploying TURRET...']]
+						content: [[`Deploying ${inputParts[2].toUpperCase()}...`]]
 					});
 					this.events.emit(`deploy-${inputParts[2]}`, deployArgs);
 				}
@@ -121,14 +123,17 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 				this.resetDisplay();
 				break;
 
-			case 'fire':
-				console.log('fire');
+			case 'vent':
+				if (this.validVent(inputParts)) {
+					this.events.emit(`vent-${inputParts[2]}`);
+				}
+
+				this.resetDisplay();
 				break;
 
 			default:
-				// attempt to parse something unknown as a weapon
-				// command
-				if (this.validWeaponCommand(inputParts)) {
+				// is this a loaded word
+				if (this.validPrimaryWord(inputParts)) {
 					this.counter++;
 
 					this.events.emit('shot-primary');
@@ -146,7 +151,8 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 		}
 	}
 
-	validWeaponCommand (input: string[]): boolean
+
+	validPrimaryWord (input: string[]): boolean
 	{
 		if (input[1] === this.primaryWords[this.counter]) {
 			return true;
@@ -157,14 +163,22 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 
 	validDeploy (input: string[]): boolean
 	{
-		const validWeapons = ['turret'];
 		const validLocations = ['q', 'w', 'e', 'r', 'a', 's', 'd', 'f', 'z', 'x', 'c', 'v'];
 
-		if (typeof input[2] === undefined || ! validWeapons.includes(input[2])) {
+		if (typeof input[2] === undefined || ! this.validWeapons.includes(input[2])) {
 			return false;
 		}
 
 		if (typeof input[3] === undefined || ! validLocations.includes(input[3])) {
+			return false;
+		}
+
+		return true;
+	}
+
+	validVent (input: string[]): boolean
+	{
+		if (typeof input[2] === undefined || ! this.validWeapons.includes(input[2])) {
 			return false;
 		}
 

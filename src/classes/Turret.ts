@@ -48,6 +48,9 @@ class Turret extends Weapon
 		EventBus.on('deploy-turret', (input: DeployArgs) => {
 			this.changeState('deployed', scene, towers[input.location], this.sprite);
 		});
+		EventBus.on('vent-turret', () => {
+			this.changeState('cooldown');
+		});
 	}
 }
 
