@@ -7,6 +7,9 @@ import { tickRate } from '../constants/tickRate';
 class IdleState extends WeaponState<'idle'>
 {
 	enter () {
+		this.weapon.deployTime = this.weapon.scene.time.now;
+		this.weapon.nextTickTime = (Math.floor(this.weapon.deployTime / tickRate) + 2) * tickRate;
+
 		EventBus.emit('update-weapon-status', {
 			weapon: 'primary',
 			newStatus: 'FRONT'
@@ -34,11 +37,9 @@ class ReloadingState extends WeaponState<'reloading'>
 			newStatus: 'RLD'
 		});
 	}
-	update (_time: number, delta: number)
+	update (time: number)
 	{
-		this.weapon.tickAccumulator += delta;
-
-		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
+		if (time >= this.weapon.nextTickTime) {
 			this.weapon.tickAccumulator -= this.weapon.tickRate;
 
 			EventBus.emit('update-ammo-display', {
