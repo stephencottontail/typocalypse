@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { type WeaponAmmoArgs, type WeaponHeatArgs, EventBus } from '../classes/EventBus';
-import { OK, WARN, FAIL, PRIMARY, TURRET } from '../constants';
+import { TILE_W, TILE_H, OK, WARN, FAIL, PRIMARY, TURRET } from '../constants';
 import { Game } from '../game/scenes/Game';
 
 class UIManager extends Phaser.Plugins.ScenePlugin
@@ -60,12 +60,12 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 			classType: Phaser.GameObjects.BitmapText
 		});
 
-		this.htopText = scene.add.bitmapText(16*8 + 2, 25, 'five', `BAT: [===>] ${this.batteryValue.toString()}      PWR: [FAIL] !!!`).setTintMode(Phaser.TintModes.FILL);
+		this.htopText = scene.add.bitmapText(TILE_W, TILE_H * 3, 'five', `BAT: [=======>]    ${this.batteryValue.toString()}\nPWR: [FAIL....]    !!!`).setTintMode(Phaser.TintModes.FILL);
 		this.echoText = scene.add.bitmapText(8, 18 * 8, 'five').setTintMode(Phaser.TintModes.FILL);
 
 		this.statusDisplays = {
-			'primary': scene.add.bitmapText(16*8 + 2, 25 + 6, 'five', `  P: AMMO: ${PRIMARY}  STAT: READY           `).setTintMode(Phaser.TintModes.FILL),
-			'turret': scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${TURRET}  STAT: DOCK  [>.......]`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(27, 4, 1, OK).setCharacterTint(31, 3, 2, WARN).setCharacterTint(33, 2, 1, FAIL)
+			'primary': scene.add.bitmapText(TILE_W, TILE_H * 3 + 24, 'five', `PRIMARY\nAMMO: ${PRIMARY}    STAT: READY`).setTintMode(Phaser.TintModes.FILL),
+			'turret': scene.add.bitmapText(TILE_W, TILE_H * 3 + 42, 'five', `TURRET      [>.......] \nAMMO: ${TURRET}    STAT: DCK'D`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL)
 		};
 
 		group.addMultiple([headerText, this.htopText, this.statusDisplays.primary, this.statusDisplays.turret, this.echoText], true);
@@ -75,47 +75,53 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 	updateBattery (input: number)
 	{
 		const startingSlice = 5;
-		const endingSlice = 15;
+		const endingSlice = 22;
 		const newBatteryValue = this.batteryValue - input;
-		const batteryDisplaySegments = Math.floor(newBatteryValue / 800 * 4); // 800 = maximum battery, 4 = total number of meter segments
+		const batteryDisplaySegments = Math.floor(newBatteryValue / 800 * 8); // 800 = maximum battery, 8 = total number of meter segments
 		const batteryArrow = batteryDisplaySegments === 1 ? ['>'] : [...Array(batteryDisplaySegments).fill('='), '>'];
-		const batteryMeter = batteryArrow.join('').padEnd(4, '.');
+		const batteryMeter = batteryArrow.join('').padEnd(8, '.');
 
 		// TODO: add colors for battery meter
 		this.batteryValue = newBatteryValue;
-		this.htopText.setText(`${this.htopText.text.slice(0, startingSlice)}[${batteryMeter}] ${this.batteryValue.toString().padStart(3, '0')}${this.htopText.text.slice(endingSlice)}`);
+		this.htopText.setText(`${this.htopText.text.slice(0, startingSlice)}[${batteryMeter}]    ${this.batteryValue.toString().padStart(3, '0')}${this.htopText.text.slice(endingSlice)}`);
 	}
 
 	updateAmmo (input: WeaponAmmoArgs)
 	{
 		const { weapon, newAmmoTotal } = input;
 		const display = this.statusDisplays[weapon];
-		const startingSlice = 11;
-		const endingSlice = 13;
+		const lines = display.text.split('\n');
+		const startingSlice = 6;
+		const endingSlice = 7;
 
-		display.setText(`${display.text.slice(0, startingSlice)}${newAmmoTotal} ${display.text.slice(endingSlice)}`);
+		lines[1] = `${lines[1].slice(0, startingSlice)}${newAmmoTotal}${lines[1].slice(endingSlice)}`;
+		display.setText(lines.join('\n'));
 	}
 
 	updateStatus (args: Record<string, string>)
 	{
 		const { weapon, newStatus } = args;
 		const display = this.statusDisplays[weapon];
-		const startingSlice = 19;
-		const endingSlice = 26;
+		const lines = display.text.split('\n');
+		const startingSlice = 17;
 		const sliceLength = 5;
 
-		display.setText(`${display.text.slice(0, startingSlice)} ${newStatus.padEnd(sliceLength)} ${display.text.slice(endingSlice)}`);
+		lines[1] = `${lines[1].slice(0, startingSlice)}${newStatus.padEnd(sliceLength)}`;
+		display.setText(lines.join('\n'));
 	}
 
 	updateHeat (args: WeaponHeatArgs)
 	{
 		const { weapon, heat } = args;
 		const display = this.statusDisplays[weapon];
-		const startingSlice = 27;
+		const lines = display.text.split('\n');
+		const startingSlice = 13;
+		const endingSlice = 21;
 		const heatArrow = heat === 0 ? ['>'] : [...Array(heat).fill('='), '>'];
 		const newHeatString = heatArrow.join('').padEnd(8, '.');
 
-		display.setText(`${display.text.slice(0, startingSlice)}${newHeatString}]`);
+		lines[0] = `${lines[0].slice(0, startingSlice)}${newHeatString}${lines[0].slice(endingSlice)}`;
+		display.setText(lines.join('\n'));
 	}
 }
 

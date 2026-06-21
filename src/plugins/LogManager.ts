@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { EventBus } from '../classes/EventBus';
+import { TILE_W, TILE_H } from '../constants';
 import { Game } from '../game/scenes/Game';
 
 export class LogManager extends Phaser.Plugins.ScenePlugin
@@ -13,7 +14,7 @@ export class LogManager extends Phaser.Plugins.ScenePlugin
 		super(scene, pluginManager, pluginKey);
 
 		this.scene = scene;
-		this.MAX_LOG_LENGTH = 18;
+		this.MAX_LOG_LENGTH = 8;
 		this.logText = [];
 	}
 
@@ -42,7 +43,7 @@ export class LogManager extends Phaser.Plugins.ScenePlugin
 			classType: Phaser.GameObjects.BitmapText
 		});
 
-		this.logDisplay = scene.add.bitmapText(8 + 2, 25, 'five').setTintMode(Phaser.TintModes.FILL);
+		this.logDisplay = scene.add.bitmapText((TILE_W * 16) + 2, TILE_H * 3, 'five').setTintMode(Phaser.TintModes.FILL);
 
 		group.add(this.logDisplay);
 		group.setTint(0xffffff).setDepth(1000);
