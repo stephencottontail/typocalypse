@@ -42,14 +42,16 @@ export class Weapon
 	nextTickTime: number;
 	heat: number;
 	heatRate: number;
+	MAX_HEAT: number;
+	HEAT_DISPLAY_SEGMENTS: number;
+	heatDisplayWarning: boolean;
+	heatDisplayCritical: boolean;
 	cooldownRate: number;
 	ammo: number;
 	maxAmmo: number;
 	key: string;
 	range: number[][];
 	affectedTiles: Set<string>;
-	MAX_HEAT: number;
-	HEAT_DISPLAY_SEGMENTS: number;
 	scene: Game;
 	color: number;
 	frame: number;

@@ -91,7 +91,7 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 
 		this.statusDisplays = {
 			'primary': scene.add.bitmapText(16*8 + 2, 25 + 6, 'five', `  P: AMMO: ${Ammo.PRIMARY}  STAT: FRONT           `).setTintMode(Phaser.TintModes.FILL),
-			'turret': scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${Ammo.TURRET}  STAT: DOCK  [>.......]`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(27, 3, 1, OK).setCharacterTint(30, 3, 2, WARN).setCharacterTint(33, 2, 1, FAIL)
+			'turret': scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${Ammo.TURRET}  STAT: DOCK  [>.......]`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(27, 4, 1, OK).setCharacterTint(31, 3, 2, WARN).setCharacterTint(33, 2, 1, FAIL)
 		};
 
 		this.group.addMultiple([headerText, this.logDisplay, this.htopText, this.statusDisplays.primary, this.statusDisplays.turret, this.echoText], true);

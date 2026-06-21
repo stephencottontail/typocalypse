@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { EventBus } from './EventBus';
 import { WeaponState } from './Weapon';
 import { Game } from '../game/scenes/Game';
-import { tickRate } from '../constants/tickRate';
+import { tickRate } from '../constants';
 
 export class DeployedState extends WeaponState<'deployed'>
 {
@@ -44,15 +44,40 @@ export class IdleState extends WeaponState<'idle'>
 	update (time: number)
 	{
 		let geId = '';
+		let heatDisplaySegments: number;
 		const registryValues = this.weapon.scene.enemyManager.getRegistry().values();
 		let step = registryValues.next();
 
 		if (time >= this.weapon.nextTickTime) {
 			this.weapon.heat += this.weapon.heatRate;
+			heatDisplaySegments = Math.floor(this.weapon.heat / this.weapon.MAX_HEAT * this.weapon.HEAT_DISPLAY_SEGMENTS);
 			EventBus.emit('update-heat-display', { 
 				weapon: this.weapon.key, 
-				heat: Math.floor((this.weapon.heat / this.weapon.MAX_HEAT) * this.weapon.HEAT_DISPLAY_SEGMENTS)
+				heat: heatDisplaySegments
 			});
+
+			if (heatDisplaySegments >= 4 && ! this.weapon.heatDisplayWarning) {
+				EventBus.emit('log', {
+					content: [
+						['WARN:'],
+						[`  ${this.weapon.key.toUpperCase()} heat up`]
+					]
+				});
+
+				this.weapon.heatDisplayWarning = true;
+			}
+
+			if (heatDisplaySegments >= 6 && ! this.weapon.heatDisplayCritical) {
+				EventBus.emit('log', {
+					content: [
+						['ALERT:'],
+						[`  ${this.weapon.key.toUpperCase()} heat critical`],
+						[`  VENT ${this.weapon.key.toUpperCase()} soon`]
+					]
+				});
+
+				this.weapon.heatDisplayCritical = true;
+			}
 
 			if (this.weapon.heat >= this.weapon.MAX_HEAT) {
 				this.weapon.changeState('cooldown');
@@ -61,7 +86,6 @@ export class IdleState extends WeaponState<'idle'>
 			while (!step.done) {
 				const position = this.weapon.scene.mapSequence[step.value.progress];
 
-				console.log(`${step.value.id} is at ${position.x},${position.y}`);
 				if (this.weapon.affectedTiles.has(`${position.x},${position.y}`)) {
 					geId = step.value.id;
 					break;
@@ -106,13 +130,9 @@ export class ReloadingState extends WeaponState<'reloading'>
 			newStatus: 'RLD'
 		});
 	}
-	update (_time: number, delta: number)
+	update (time: number)
 	{
-		this.weapon.tickAccumulator += delta;
-
-		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
-			this.weapon.tickAccumulator -= this.weapon.tickRate;
-
+		if (time >= this.weapon.nextTickTime) {
 			EventBus.emit('update-ammo-display', {
 				weapon: this.weapon.key,
 				newAmmoTotal: this.weapon.maxAmmo
@@ -128,18 +148,22 @@ export class CooldownState extends WeaponState<'cooldown'>
 {
 	enter ()
 	{
+		EventBus.emit('log', {
+			content: [
+				[`Venting ${this.weapon.key.toUpperCase()}...`]
+			]
+		});
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,
 			newStatus: 'COOL'
 		});
+
+		this.weapon.heatDisplayWarning = false;
+		this.weapon.heatDisplayCritical = false;
 	}
-	update (_time: number, delta: number)
+	update (time: number)
 	{
-		this.weapon.tickAccumulator += delta;
-
-		while (this.weapon.tickAccumulator >= this.weapon.tickRate) {
-			this.weapon.tickAccumulator -= this.weapon.tickRate;
-
+		if (time >= this.weapon.nextTickTime) {
 			this.weapon.heat = Math.max(0, this.weapon.heat - this.weapon.cooldownRate);
 			EventBus.emit('update-heat-display', { 
 				weapon: this.weapon.key, 
@@ -151,6 +175,12 @@ export class CooldownState extends WeaponState<'cooldown'>
 			}
 		}
 	}
-	exit () {}
+	exit () {
+		EventBus.emit('log', {
+			content: [
+				[`${this.weapon.key.toUpperCase()} VENT complete`]
+			]
+		});
+	}
 }
 

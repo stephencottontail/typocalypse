@@ -1,12 +1,9 @@
 import * as Phaser from 'phaser';
-import { type DeployArgs } from '../classes/EventBus';
 import { Game } from '../game/scenes/Game';
-import { EventBus } from './EventBus';
+import { type DeployArgs, EventBus } from './EventBus';
 import { DockedState, Weapon } from './Weapon';
 import { DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TURRET } from '../constants/ammo';
-import { towers } from '../constants/positions';
-import { tickRate } from '../constants/tickRate';
+import { TURRET, towers, tickRate } from '../constants';
 
 class Turret extends Weapon
 {
@@ -30,14 +27,17 @@ class Turret extends Weapon
 		const targetingRange = scene.add.rectangle(0, 0, 32, 24, color, 0.55).setOrigin(0);
 		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]);
 
+		this.key = 'turret';
 		this.tickRate = tickRate * 2;
 
 		this.heat = 0;
 		this.heatRate = 5;
 		this.cooldownRate = 18;
+		this.heatDisplayWarning = false;
+		this.heatDisplayCritical = false;
+
 		this.ammo = TURRET;
 		this.maxAmmo = TURRET;
-		this.key = 'turret';
 		this.range = [
 			[+1, -1], [0, -1], [-1, -1], [-2, -1],
 			[+1, 0], [0, 0], [-1, 0], [-2, 0],
