@@ -11,6 +11,7 @@ import paths from '../../data/paths';
 import EnemyManager from '../../plugins/EnemyManager';
 import TypingManager from '../../plugins/TypingManager';
 import UIManager from '../../plugins/UIManager';
+import { LogManager } from '../../plugins/LogManager';
 import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
 import { getSpriteByPosition } from '../../utils/getSpriteByPosition';
 
@@ -19,6 +20,7 @@ export class Game extends Phaser.Scene
 	private typingManager: TypingManager;
 	enemyManager: EnemyManager;
 	uiManager: UIManager;
+	logManager: LogManager;
 	generator!: WordGenerator;
 	gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
@@ -65,7 +67,12 @@ export class Game extends Phaser.Scene
 			key: 'uiManager', 
 			url: UIManager,
 			sceneKey: 'uiManager' 
-		})
+		});
+		this.load.scenePlugin({
+			key: 'logManager',
+			url: LogManager,
+			sceneKey: 'logManager'
+		});
 	}
 
 	create ()
@@ -79,6 +86,7 @@ export class Game extends Phaser.Scene
 		this.primary = new Primary(this);
 
 		this.uiManager.create();
+		this.logManager.create();
 		this.typingManager.create();
 		this.enemyManager.create();
 

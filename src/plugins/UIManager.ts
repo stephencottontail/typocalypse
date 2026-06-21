@@ -5,11 +5,7 @@ import { Game } from '../game/scenes/Game';
 
 class UIManager extends Phaser.Plugins.ScenePlugin
 {
-	TEXT_WIDTH: number;
-	MAX_LOG_LENGTH: number;
 	scene: Phaser.Scene;
-	logText: string[];
-	logDisplay: Phaser.GameObjects.BitmapText;
 	htopText: Phaser.GameObjects.BitmapText;
 	statusDisplays: Record<string, Phaser.GameObjects.BitmapText>;
 	echoText: Phaser.GameObjects.BitmapText;
@@ -20,10 +16,6 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		super(scene, pluginManager, pluginKey);
 
 		this.scene = scene;
-		this.TEXT_WIDTH = 46;
-		this.MAX_LOG_LENGTH = 18;
-
-		this.logText = [];
 	}
 
 	boot ()
@@ -56,21 +48,6 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		EventBus.on('reload-primary', () => {
 			this.echoText.setText('PRIMARY: RELOADING');
 		});
-
-		EventBus.on('log', (input: Record<string, string[]>) => {
-			const { content } = input;
-
-			this.logText.push(...content);
-			this.logText = this.logText.slice(-this.MAX_LOG_LENGTH);
-			this.logDisplay.setText(this.logText.join('\n'));
-
-//			this.tweens.add({
-//				targets: textObject,
-//				x: -overflowWidth,
-//				duration: 10000,
-//				repeat: -1
-//			});
-		});
 	}
 
 	create ()
@@ -83,7 +60,6 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 			classType: Phaser.GameObjects.BitmapText
 		});
 
-		this.logDisplay = scene.add.bitmapText(8 + 2, 25, 'five').setTintMode(Phaser.TintModes.FILL);
 		this.htopText = scene.add.bitmapText(16*8 + 2, 25, 'five', `BAT: [===>] ${this.batteryValue.toString()}      PWR: [FAIL] !!!`).setTintMode(Phaser.TintModes.FILL);
 		this.echoText = scene.add.bitmapText(8, 18 * 8, 'five').setTintMode(Phaser.TintModes.FILL);
 
@@ -92,7 +68,7 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 			'turret': scene.add.bitmapText(16*8 + 2, 25 + 12, 'five', `  T: AMMO: ${TURRET}  STAT: DOCK  [>.......]`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(27, 4, 1, OK).setCharacterTint(31, 3, 2, WARN).setCharacterTint(33, 2, 1, FAIL)
 		};
 
-		group.addMultiple([headerText, this.logDisplay, this.htopText, this.statusDisplays.primary, this.statusDisplays.turret, this.echoText], true);
+		group.addMultiple([headerText, this.htopText, this.statusDisplays.primary, this.statusDisplays.turret, this.echoText], true);
 		group.setTint(0xffffff).setDepth(1000);
 	}
 

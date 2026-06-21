@@ -1,0 +1,51 @@
+import * as Phaser from 'phaser';
+import { EventBus } from '../classes/EventBus';
+import { Game } from '../game/scenes/Game';
+
+export class LogManager extends Phaser.Plugins.ScenePlugin
+{
+	MAX_LOG_LENGTH: number;
+	logText: string[];
+	logDisplay: Phaser.GameObjects.BitmapText;
+
+	constructor (scene: Game, pluginManager: Phaser.Plugins.PluginManager, pluginKey: string)
+	{
+		super(scene, pluginManager, pluginKey);
+
+		this.scene = scene;
+		this.MAX_LOG_LENGTH = 18;
+		this.logText = [];
+	}
+
+	boot ()
+	{
+		EventBus.on('log', (input: Record<string, string[]>) => {
+			const { content } = input;
+
+			this.logText.push(...content);
+			this.logText = this.logText.slice(-this.MAX_LOG_LENGTH);
+			this.logDisplay.setText(this.logText.join('\n'));
+
+//			this.tweens.add({
+//				targets: textObject,
+//				x: -overflowWidth,
+//				duration: 10000,
+//				repeat: -1
+//			});
+		});
+	}
+
+	create ()
+	{
+		const scene = this.scene as Game;
+		const group = scene.add.group({
+			classType: Phaser.GameObjects.BitmapText
+		});
+
+		this.logDisplay = scene.add.bitmapText(8 + 2, 25, 'five').setTintMode(Phaser.TintModes.FILL);
+
+		group.add(this.logDisplay);
+		group.setTint(0xffffff).setDepth(1000);
+	}
+}
+
