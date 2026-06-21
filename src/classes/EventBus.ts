@@ -21,7 +21,7 @@ export type DeployArgs = {
 
 interface EventMap {
 	'log': (args: Record<'content', string[][]>) => void;
-	'update-battery-display': (args: number) => void;
+	'update-battery': (args: number) => void;
 	'update-weapon-status': (args: WeaponStatusArgs) => void;
 	'update-ammo-display': (args: WeaponAmmoArgs) => void;
 	'update-heat-display': (args: WeaponHeatArgs) => void;

@@ -27,6 +27,7 @@ export class DeployedState extends WeaponState<'deployed'>
 		EventBus.emit('log', {
 			content: [[`${this.weapon.key.toUpperCase()} ready`]]
 		});
+		EventBus.emit('update-battery', this.weapon.batteryUsage.deploy);
 		this.weapon.changeState('idle');
 	}
 	exit () {}
@@ -125,6 +126,7 @@ export class ReloadingState extends WeaponState<'reloading'>
 {
 	enter ()
 	{
+		EventBus.emit('update-battery', this.weapon.batteryUsage.reload);
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,
 			newStatus: 'RLD'
@@ -148,14 +150,14 @@ export class CooldownState extends WeaponState<'cooldown'>
 {
 	enter ()
 	{
+		EventBus.emit('update-weapon-status', {
+			weapon: this.weapon.key,
+			newStatus: 'COOL'
+		});
 		EventBus.emit('log', {
 			content: [
 				[`Venting ${this.weapon.key.toUpperCase()}...`]
 			]
-		});
-		EventBus.emit('update-weapon-status', {
-			weapon: this.weapon.key,
-			newStatus: 'COOL'
 		});
 
 		this.weapon.heatDisplayWarning = false;
@@ -170,6 +172,7 @@ export class CooldownState extends WeaponState<'cooldown'>
 				heat: Math.floor((this.weapon.heat / this.weapon.MAX_HEAT) * this.weapon.HEAT_DISPLAY_SEGMENTS)
 			});
 
+			EventBus.emit('update-battery', this.weapon.batteryUsage.ventPerTick);
 			if (this.weapon.heat === 0) {
 				this.weapon.changeState('idle');
 			}

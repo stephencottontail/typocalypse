@@ -27,6 +27,12 @@ class Turret extends Weapon
 		const targetingRange = scene.add.rectangle(0, 0, 32, 24, color, 0.55).setOrigin(0);
 		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]);
 
+		this.batteryUsage = {
+			deploy: 6,
+			reload: 6,
+			ventPerTick: 9
+		};
+
 		this.key = 'turret';
 		this.tickRate = tickRate * 2;
 

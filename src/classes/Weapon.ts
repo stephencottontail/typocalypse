@@ -1,6 +1,12 @@
 import * as Phaser from 'phaser';
 import { Game } from '../game/scenes/Game';
 
+export type BatteryUsage = {
+	deploy: number;
+	reload: number;
+	ventPerTick: number;
+}
+
 export type WeaponStateArgs = {
 	docked: [];
 	idle?: [];
@@ -10,7 +16,7 @@ export type WeaponStateArgs = {
 	cooldown?: [];
 }
 
-export type StateKey = keyof WeaponStateArgs;
+type StateKey = keyof WeaponStateArgs;
 
 export abstract class WeaponState<K extends StateKey>
 {
@@ -49,9 +55,10 @@ export class Weapon
 	cooldownRate: number;
 	ammo: number;
 	maxAmmo: number;
-	key: string;
 	range: number[][];
 	affectedTiles: Set<string>;
+	batteryUsage: BatteryUsage;
+	key: string;
 	scene: Game;
 	color: number;
 	frame: number;

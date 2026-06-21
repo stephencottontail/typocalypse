@@ -12,7 +12,7 @@ class IdleState extends WeaponState<'idle'>
 
 		EventBus.emit('update-weapon-status', {
 			weapon: 'primary',
-			newStatus: 'FRONT'
+			newStatus: 'READY'
 		})
 	}
 	exit () {}
@@ -32,6 +32,7 @@ class FiringState extends WeaponState<'firing'>
 class ReloadingState extends WeaponState<'reloading'>
 {
 	enter () {
+		EventBus.emit('update-battery', 8);
 		EventBus.emit('update-weapon-status', {
 			weapon: 'primary',
 			newStatus: 'RLD'
