@@ -50,11 +50,11 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 	{
 		const scene = this.scene as Game;
 
-		for (let i = 0; i < count; i++ ) {
+		for (let i = count; i > 0; i-- ) {
 			const sprite = this.group.get(0, 0, 'sprites', getSpriteByPosition([6, 2]));
 			const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
 			const health = 3;
-			const progress = count - i;
+			const progress = i - 1;
 
 			this._enemyRegistry.set(geId, {
 				id: geId,
