@@ -40,7 +40,6 @@ export class Game extends Phaser.Scene
 	doTick ()
 	{
 		this.ticks++;
-
 		this.mapSequence = returnPathSequence(this.pathData);
 
 		// enemy spawning

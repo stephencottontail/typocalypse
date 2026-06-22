@@ -2,6 +2,7 @@ import * as Phaser from 'phaser';
 import { EventBus } from '../classes/EventBus';
 import { TILE_W, TILE_H } from '../constants';
 import { Game } from '../game/scenes/Game';
+import { formatLogDisplay } from '../utils';
 
 export class LogManager extends Phaser.Plugins.ScenePlugin
 {
@@ -20,10 +21,14 @@ export class LogManager extends Phaser.Plugins.ScenePlugin
 
 	boot ()
 	{
-		EventBus.on('log', (input: Record<string, string[]>) => {
+		EventBus.on('log', (input: Record<string, string[][]>) => {
 			const { content } = input;
+			const timestamp = this.scene?.time.now ?? 0;
+			const prefixedContent = content
+				.filter(content => content[0].length !== 0)
+				.map(content => formatLogDisplay(timestamp, content[0]));
 
-			this.logText.push(...content);
+			this.logText.push(...prefixedContent);
 			this.logText = this.logText.slice(-this.MAX_LOG_LENGTH);
 			this.logDisplay.setText(this.logText.join('\n'));
 
