@@ -2,7 +2,7 @@ import { expect, describe, it } from 'vitest';
 import { formatLogDisplay } from '../utils';
 
 const cases = [
-	{ timestamp: 0, content: 'foo', expected: '[00000] foo' },
+	{ timestamp: 0, content: 'foo', expected: '[000.0] foo' },
 	{ timestamp: 2133, content: 'foo', expected: '[002.1] foo' },
 	{ timestamp: 1000000, content: 'foo', expected: '[16m40] foo' }
 ];

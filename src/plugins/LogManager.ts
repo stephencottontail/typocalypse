@@ -14,19 +14,21 @@ export class LogManager extends Phaser.Plugins.ScenePlugin
 	{
 		super(scene, pluginManager, pluginKey);
 
-		this.scene = scene;
+		this.scene = scene as Game;
 		this.MAX_LOG_LENGTH = 8;
 		this.logText = [];
 	}
 
 	boot ()
 	{
+		const scene = this.scene as Game;
+
 		EventBus.on('log', (input: Record<string, string[][]>) => {
 			const { content } = input;
-			const timestamp = this.scene?.time.now ?? 0;
+			const elapsedTime = Math.max(0, scene.time.now - scene.time.startTime);
 			const prefixedContent = content
 				.filter(content => content[0].length !== 0)
-				.map(content => formatLogDisplay(timestamp, content[0]));
+				.map(content => formatLogDisplay(elapsedTime, content[0]));
 
 			this.logText.push(...prefixedContent);
 			this.logText = this.logText.slice(-this.MAX_LOG_LENGTH);
