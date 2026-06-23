@@ -46,7 +46,7 @@ export class Game extends Phaser.Scene
 		if (this.ticks === 1) {
 			EventBus.emit('log', {
 				content: [
-					['bbbb incoming...']
+					['bbbb approaching...']
 				]
 			});
 		}

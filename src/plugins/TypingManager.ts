@@ -3,7 +3,7 @@ import { type DeployArgs, EventBus } from '../classes/EventBus';
 import { prompt } from '../constants/positions';
 import * as Ammo from '../constants/ammo';
 import { Game } from '../game/scenes/Game';
-import tileToWorldXY from '../utils/tileToWorldXY';
+import { tileToWorldXY } from '../utils';
 
 class TypingManager extends Phaser.Plugins.ScenePlugin
 {
