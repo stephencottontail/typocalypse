@@ -1,19 +1,10 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
-import { EventBus } from '../../classes/EventBus';
-import Primary from '../../classes/Primary';
-import Turret from '../../classes/Turret';
-import WordGenerator from '../../classes/WordGenerator';
-import { W, H, TILE_W, TILE_H } from '../../constants/measurements';
-import { towers } from '../../constants/positions';
-import { tickRate } from '../../constants/tickRate';
+import { Primary, Turret, EventBus, WordGenerator } from '../../classes';
+import { W, H, TILE_W, TILE_H, towers, tickRate } from '../../constants';
 import paths from '../../data/paths';
-import EnemyManager from '../../plugins/EnemyManager';
-import TypingManager from '../../plugins/TypingManager';
-import UIManager from '../../plugins/UIManager';
-import { LogManager } from '../../plugins/LogManager';
-import { returnMapData, returnPathSequence } from '../../utils/returnMapData';
-import { getSpriteByPosition } from '../../utils/getSpriteByPosition';
+import { EnemyManager, LogManager, TypingManager, UIManager } from '../../plugins';
+import { getSpriteByPosition, returnMapData, returnPathSequence } from '../../utils';
 
 export class Game extends Phaser.Scene
 {

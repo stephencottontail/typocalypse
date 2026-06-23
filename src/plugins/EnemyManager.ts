@@ -11,7 +11,7 @@ export type EnemyRecord = {
 	health: number;
 }
 
-class EnemyManager extends Phaser.Plugins.ScenePlugin
+export class EnemyManager extends Phaser.Plugins.ScenePlugin
 {
 	_enemyRegistry: Map<string, EnemyRecord>;
 	scene: Phaser.Scene;
@@ -148,6 +148,4 @@ class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this._enemyRegistry = registry;
 	}
 }
-
-export default EnemyManager;
 

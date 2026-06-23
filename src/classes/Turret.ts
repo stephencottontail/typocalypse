@@ -5,7 +5,7 @@ import { DockedState, Weapon } from './Weapon';
 import { DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
 import { TURRET, towers, tickRate } from '../constants';
 
-class Turret extends Weapon
+export class Turret extends Weapon
 {
 	sprite: Phaser.GameObjects.Container;
 
@@ -59,6 +59,4 @@ class Turret extends Weapon
 		});
 	}
 }
-
-export default Turret;
 

@@ -3,7 +3,7 @@ import { type WeaponAmmoArgs, type WeaponHeatArgs, EventBus } from '../classes/E
 import { TILE_W, TILE_H, OK, WARN, FAIL, PRIMARY, TURRET } from '../constants';
 import { Game } from '../game/scenes/Game';
 
-class UIManager extends Phaser.Plugins.ScenePlugin
+export class UIManager extends Phaser.Plugins.ScenePlugin
 {
 	scene: Phaser.Scene;
 	htopText: Phaser.GameObjects.BitmapText;
@@ -124,6 +124,4 @@ class UIManager extends Phaser.Plugins.ScenePlugin
 		display.setText(lines.join('\n'));
 	}
 }
-
-export default UIManager;
 

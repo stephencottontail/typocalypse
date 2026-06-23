@@ -5,7 +5,7 @@ import * as Ammo from '../constants/ammo';
 import { Game } from '../game/scenes/Game';
 import { tileToWorldXY } from '../utils';
 
-class TypingManager extends Phaser.Plugins.ScenePlugin
+export class TypingManager extends Phaser.Plugins.ScenePlugin
 {
 	scene: Phaser.Scene;
 	events: Phaser.Events.EventEmitter;
@@ -185,6 +185,4 @@ class TypingManager extends Phaser.Plugins.ScenePlugin
 		return true;
 	}
 }
-
-export default TypingManager;
 

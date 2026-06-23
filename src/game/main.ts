@@ -1,12 +1,11 @@
+import * as Phaser from 'phaser';
+import { GridEngine } from 'grid-engine';
 import { Boot } from './scenes/Boot';
 import { GameOver } from './scenes/GameOver';
 import { Game as MainGame } from './scenes/Game';
 import { MainMenu } from './scenes/MainMenu';
 import { Preloader } from './scenes/Preloader';
-import * as Phaser from 'phaser';
-import { GridEngine } from 'grid-engine';
-import EnemyManager from '../plugins/EnemyManager';
-import TypingManager from '../plugins/TypingManager';
+import { EnemyManager, TypingManager } from '../plugins';
 
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig

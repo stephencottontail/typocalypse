@@ -54,7 +54,7 @@ class ReloadingState extends WeaponState<'reloading'>
 	exit () {}
 }
 
-class Primary extends Weapon
+export class Primary extends Weapon
 {
 	constructor (scene: Game)
 	{
@@ -90,6 +90,4 @@ class Primary extends Weapon
 		return null;
 	}
 }
-
-export default Primary;
 
