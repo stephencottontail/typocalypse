@@ -2,7 +2,7 @@ import { Game } from '../game/scenes/Game';
 import { type DeployArgs, EventBus } from './EventBus';
 import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TURRET, towers, tickRate } from '../constants';
+import { TILE_W, TILE_H, TURRET, towers, tickRate } from '../constants';
 
 export class Turret extends Weapon
 {
@@ -10,8 +10,8 @@ export class Turret extends Weapon
 	{
 		super(scene, color, frame);
 
-		const sprite = scene.add.sprite(16, 8, 'sprites', frame).setOrigin(0);
-		const targetingRange = scene.add.rectangle(0, 0, 32, 24, color, 0.55).setOrigin(0);
+		const sprite = scene.add.sprite(TILE_W, 0, 'sprites', frame).setOrigin(0);
+		const targetingRange = scene.add.rectangle(0, 0, TILE_W * 3, TILE_H * 4, color, 0.55).setOrigin(0);
 		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]).setActive(false).setVisible(false);
 
 		this.key = 'turret';
@@ -32,9 +32,10 @@ export class Turret extends Weapon
 		this.ammo = TURRET;
 		this.maxAmmo = TURRET;
 		this.range = [
-			[+1, -1], [0, -1], [-1, -1], [-2, -1],
-			[+1, 0], [0, 0], [-1, 0], [-2, 0],
-			[+1, +1], [0, +1], [-1, +1], [-2, +1]
+			[-1, +0], [0, 0], [+1, 0],
+			[-1, +1], [0, +1], [+1, +1],
+			[-1, +2], [0, +2], [+1, +2],
+			[-1, +3], [0, +3], [+1, +3]
 		];
 		this.affectedTiles = new Set();
 

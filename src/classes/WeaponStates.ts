@@ -63,8 +63,8 @@ export class DeployedState extends WeaponState<'deployed'>
 			labels: ['weapon'],
 			container: sprite,
 			startPosition: location,
-			offsetX: -16,
-			offsetY: -8
+			offsetX: this.weapon.key === 'turret' ? -8 : 0,
+			offsetY: 0
 		});
 
 		this.weapon.deployTime = scene.time.now;
