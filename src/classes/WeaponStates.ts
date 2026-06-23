@@ -7,17 +7,28 @@ import { tickRate } from '../constants';
 export class DockedState extends WeaponState<'docked'>
 {
 	enter (): void {
+		EventBus.emit('log', {
+			content: [
+				[`${this.weapon.key.toUpperCase()} docked`]
+			]
+		});
+
 		EventBus.emit('update-weapon-status', {
-			weapon: this.weapon.key ?? 'primary',
+			weapon: this.weapon.key,
 			newStatus: 'DCK\'D'
+		});
+
+		EventBus.emit('update-battery', this.weapon.batteryUsage.reload);
+
+		EventBus.emit('update-ammo-display', {
+			weapon: this.weapon.key,
+			newAmmoTotal: this.weapon.maxAmmo
 		});
 
 		this.weapon.heatDisplayWarning = false;
 		this.weapon.heatDisplayCritical = false;
+		this.weapon.ammo = this.weapon.maxAmmo;
 
-		// TODO: rework ammo constants so we can reload weapons here
-		// TODO: docking reloads weapon at normal energy cost
-		// TODO: remove from grid engine
 		if (this.weapon.scene.gridEngine.hasCharacter(this.weapon.key)) {
 			this.weapon.scene.gridEngine.removeCharacter(this.weapon.key);
 			this.weapon.sprite.setActive(false).setVisible(false);

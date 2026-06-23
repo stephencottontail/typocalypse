@@ -41,14 +41,14 @@ class ReloadingState extends WeaponState<'reloading'>
 	update (time: number)
 	{
 		if (time >= this.weapon.nextTickTime) {
-			this.weapon.tickAccumulator -= this.weapon.tickRate;
-
 			EventBus.emit('update-ammo-display', {
 				weapon: 'primary',
 				newAmmoTotal: PRIMARY
 			});
 			EventBus.emit('reload-primary-complete');
 			this.weapon.changeState('idle');
+
+			this.weapon.nextTickTime += this.weapon.tickRate;
 		}
 	}
 	exit () {}

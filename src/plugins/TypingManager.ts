@@ -125,6 +125,9 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 
 			case 'recall':
 				if (this.validRecall(inputParts)) {
+					this.events.emit('log', {
+						content: [[`Recalling ${inputParts[2].toUpperCase()}...`]]
+					});
 					this.events.emit(`recall-${inputParts[2]}`);
 				}
 				
