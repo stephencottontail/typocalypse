@@ -28,6 +28,7 @@ interface EventMap {
 	'deploy-turret': (args: DeployArgs) => void;
 	'damage-turret': (args: string) => void;
 	'vent-turret': () => void;
+	'recall-turret': () => void;
 	'load-primary': (args: Record<string, string[]>) => void;
 	'reload-primary': () => void;
 	'reload-primary-complete': () => void;

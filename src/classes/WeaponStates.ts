@@ -4,10 +4,49 @@ import { WeaponState } from './Weapon';
 import { Game } from '../game/scenes/Game';
 import { tickRate } from '../constants';
 
+export class DockedState extends WeaponState<'docked'>
+{
+	enter (): void {
+		EventBus.emit('update-weapon-status', {
+			weapon: this.weapon.key ?? 'primary',
+			newStatus: 'DCK\'D'
+		});
+
+		this.weapon.heatDisplayWarning = false;
+		this.weapon.heatDisplayCritical = false;
+
+		// TODO: rework ammo constants so we can reload weapons here
+		// TODO: docking reloads weapon at normal energy cost
+		// TODO: remove from grid engine
+		if (this.weapon.scene.gridEngine.hasCharacter(this.weapon.key)) {
+			this.weapon.scene.gridEngine.removeCharacter(this.weapon.key);
+			this.weapon.sprite.setActive(false).setVisible(false);
+		}
+	}
+	update (time: number)
+	{
+		if (time >= this.weapon.nextTickTime) {
+			while (this.weapon.heat !== 0) {
+				this.weapon.heat = Math.max(0, this.weapon.heat - this.weapon.cooldownRate);
+				EventBus.emit('update-heat-display', { 
+					weapon: this.weapon.key, 
+					heat: Math.floor((this.weapon.heat / this.weapon.MAX_HEAT) * this.weapon.HEAT_DISPLAY_SEGMENTS)
+				});
+
+				EventBus.emit('update-battery', this.weapon.batteryUsage.ventPerTick);
+			}
+
+			this.weapon.nextTickTime += this.weapon.tickRate;
+		}
+	}
+	exit (): void { console.log('exiting docked') }
+}
+
 export class DeployedState extends WeaponState<'deployed'>
 {
 	enter (scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container)
 	{
+		sprite.setActive(true).setVisible(true);
 		scene.gridEngine.addCharacter({
 			id: this.weapon.key,
 			labels: ['weapon'],
@@ -141,6 +180,8 @@ export class ReloadingState extends WeaponState<'reloading'>
 			});
 			this.weapon.changeState('idle');
 			this.weapon.ammo = this.weapon.maxAmmo;
+
+			this.weapon.nextTickTime += this.weapon.tickRate;
 		}
 	}
 	exit () {}
@@ -176,6 +217,8 @@ export class CooldownState extends WeaponState<'cooldown'>
 			if (this.weapon.heat === 0) {
 				this.weapon.changeState('idle');
 			}
+
+			this.weapon.nextTickTime += this.weapon.tickRate;
 		}
 	}
 	exit () {

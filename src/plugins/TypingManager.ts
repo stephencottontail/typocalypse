@@ -123,6 +123,14 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 				this.resetDisplay();
 				break;
 
+			case 'recall':
+				if (this.validRecall(inputParts)) {
+					this.events.emit(`recall-${inputParts[2]}`);
+				}
+				
+				this.resetDisplay();
+				break;
+
 			case 'vent':
 				if (this.validVent(inputParts)) {
 					this.events.emit(`vent-${inputParts[2]}`);
@@ -177,6 +185,15 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 	}
 
 	validVent (input: string[]): boolean
+	{
+		if (typeof input[2] === undefined || ! this.validWeapons.includes(input[2])) {
+			return false;
+		}
+
+		return true;
+	}
+
+	validRecall (input: string[]): boolean
 	{
 		if (typeof input[2] === undefined || ! this.validWeapons.includes(input[2])) {
 			return false;

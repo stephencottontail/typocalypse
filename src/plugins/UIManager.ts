@@ -36,7 +36,6 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 			this.updateHeat(input);
 		});
 
-		
 		EventBus.on('load-primary', (input: Record<string, string[]>) => {
 			const { words } = input;
 			const word = words[0];

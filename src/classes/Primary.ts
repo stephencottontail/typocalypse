@@ -65,6 +65,7 @@ export class Primary extends Weapon
 			firing: new FiringState(this),
 			reloading: new ReloadingState(this)
 		}
+		this.changeState('idle');
 
 		this.tickRate = tickRate * 2;
 

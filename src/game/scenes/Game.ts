@@ -72,27 +72,6 @@ export class Game extends Phaser.Scene
 		this.ticks = 0;
 		this.generator = new WordGenerator(this);
 
-		this.turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
-		this.primary = new Primary(this);
-
-		this.uiManager.create();
-		this.logManager.create();
-		this.typingManager.create();
-		this.enemyManager.create();
-
-		EventBus.emit('log', {
-			content: [
-				['MechOS 3.14v24'],
-				['(c) 2089 Apollo Corp.'],
-				[''],
-				['POWER'],
-				['BAT: [==============>]'],
-				['PWR: [FAIL...........]'],
-				[''],
-				['System Ready'],
-				['']
-			]
-		});
 
 		const choice = Math.floor(Math.random() * Object.values(paths).length);
 		this.pathData = paths[choice];
@@ -120,6 +99,27 @@ export class Game extends Phaser.Scene
 			characters: []
 		};
 		this.gridEngine.create(map, gridConfig);
+
+		this.uiManager.create();
+		this.typingManager.create();
+		this.enemyManager.create();
+		this.logManager.create();
+		this.turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
+		this.primary = new Primary(this);
+
+		EventBus.emit('log', {
+			content: [
+				['MechOS 3.14v24'],
+				['(c) 2089 Apollo Corp.'],
+				[''],
+				['POWER'],
+				['BAT: [==============>]'],
+				['PWR: [FAIL...........]'],
+				[''],
+				['System Ready'],
+				['']
+			]
+		});
 
 		this.camera = this.cameras.main;
 		this.camera.setBackgroundColor(0x000000);

@@ -1,14 +1,11 @@
-import * as Phaser from 'phaser';
 import { Game } from '../game/scenes/Game';
 import { type DeployArgs, EventBus } from './EventBus';
-import { DockedState, Weapon } from './Weapon';
-import { DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
+import { Weapon } from './Weapon';
+import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
 import { TURRET, towers, tickRate } from '../constants';
 
 export class Turret extends Weapon
 {
-	sprite: Phaser.GameObjects.Container;
-
 	constructor (scene: Game, color: number, frame: number)
 	{
 		super(scene, color, frame);
@@ -25,7 +22,7 @@ export class Turret extends Weapon
 
 		const sprite = scene.add.sprite(16, 8, 'sprites', frame).setOrigin(0);
 		const targetingRange = scene.add.rectangle(0, 0, 32, 24, color, 0.55).setOrigin(0);
-		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]);
+		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]).setActive(false).setVisible(false);
 
 		this.batteryUsage = {
 			deploy: 6,
@@ -56,6 +53,9 @@ export class Turret extends Weapon
 		});
 		EventBus.on('vent-turret', () => {
 			this.changeState('cooldown');
+		});
+		EventBus.on('recall-turret', () => {
+			this.changeState('docked');
 		});
 	}
 }
