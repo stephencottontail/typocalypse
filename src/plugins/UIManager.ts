@@ -94,7 +94,7 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 		const startingSlice = 6;
 		const endingSlice = 7;
 
-		lines[1] = `${lines[1].slice(0, startingSlice)}${newAmmoTotal !== undefined ? newAmmoTotal : '-'}${lines[1].slice(endingSlice)}`;
+		lines[1] = `${lines[1].slice(0, startingSlice)}${newAmmoTotal}${lines[1].slice(endingSlice)}`;
 		display.setText(lines.join('\n'));
 	}
 

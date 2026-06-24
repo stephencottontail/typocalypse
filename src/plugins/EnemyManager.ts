@@ -44,6 +44,10 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		EventBus.on('damage-turret', (enemy: string) => {
 			this.assignDamage(enemy);
 		});
+
+		EventBus.on('damage-sword', (enemy: string) => {
+			this.assignDamage(enemy);
+		});
 	}
 
 	spawn (count = 4)

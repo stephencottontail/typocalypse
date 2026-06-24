@@ -2,7 +2,7 @@ import { Game } from '../game/scenes/Game';
 import { type DeployArgs, EventBus } from './EventBus';
 import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TILE_W, TILE_H, towers, tickRate } from '../constants';
+import { TILE_W, TILE_H, SWORD_AMMO, towers, tickRate } from '../constants';
 
 export class Sword extends Weapon
 {
@@ -19,7 +19,7 @@ export class Sword extends Weapon
 
 		this.heat = 0;
 		this.heatRate = 18;
-		this.cooldownRate = 10;
+		this.cooldownRate = 11;
 		this.heatDisplayWarning = false;
 		this.heatDisplayCritical = false;
 
@@ -29,6 +29,8 @@ export class Sword extends Weapon
 			ventPerTick: 8
 		};
 
+		this.ammo = SWORD_AMMO;
+		this.maxAmmo = SWORD_AMMO;
 		this.range = [
 			[-1, -1], [0, -1], [-1, +1],
 			[-1, +0], [0, 0], [+1, 0],
