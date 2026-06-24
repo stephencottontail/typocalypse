@@ -114,7 +114,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 			case 'deploy':
 				if (this.validDeploy(inputParts)) {
 					const deployArgs: DeployArgs = {
-						weapon: inputParts[1],
+						key: inputParts[1],
 						location: inputParts[2]
 					};
 					this.events.emit('log', {

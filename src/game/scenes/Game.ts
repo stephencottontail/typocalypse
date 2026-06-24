@@ -79,7 +79,6 @@ export class Game extends Phaser.Scene
 		this.ticks = 0;
 		this.generator = new WordGenerator(this);
 
-
 		const choice = Math.floor(Math.random() * Object.values(paths).length);
 		this.pathData = paths[choice];
 		const mapData = returnMapData(this.pathData);
@@ -111,10 +110,16 @@ export class Game extends Phaser.Scene
 		this.typingManager.create();
 		this.enemyManager.create();
 		this.logManager.create();
-		this.weaponManager.create();
+
 		this.turret = new Turret(this, TURRET_COLOR, getSpriteByPosition([5, 4]))
 		this.sword = new Sword(this, SWORD_COLOR, getSpriteByPosition([5, 3]));
 		this.primary = new Primary(this);
+		this.weaponManager.create({
+			turret: this.turret,
+			sword: this.sword,
+			flame: this.primary,
+			sniper: this.primary
+		});
 
 		EventBus.emit('log', {
 			content: [

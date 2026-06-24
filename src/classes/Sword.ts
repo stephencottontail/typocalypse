@@ -1,8 +1,8 @@
 import { Game } from '../game/scenes/Game';
-import { type DeployArgs, EventBus } from './EventBus';
+import { EventBus } from './EventBus';
 import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TILE_W, TILE_H, SWORD_AMMO, towers, tickRate } from '../constants';
+import { TILE_W, TILE_H, SWORD_AMMO, tickRate } from '../constants';
 
 export class Sword extends Weapon
 {
@@ -48,9 +48,6 @@ export class Sword extends Weapon
 		}
 		this.changeState('docked');
 
-		EventBus.on('deploy-sword', (input: DeployArgs) => {
-			this.changeState('deployed', scene, towers[input.location], this.sprite);
-		});
 		EventBus.on('vent-sword', () => {
 			this.changeState('cooldown');
 		});
