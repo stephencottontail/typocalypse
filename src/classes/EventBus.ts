@@ -16,6 +16,7 @@ export type WeaponHeatArgs = {
 }
 
 export type DeployArgs = {
+	weapon: string;
 	location: string;
 }
 
@@ -25,6 +26,7 @@ interface EventMap {
 	'update-weapon-status': (args: WeaponStatusArgs) => void;
 	'update-ammo-display': (args: WeaponAmmoArgs) => void;
 	'update-heat-display': (args: WeaponHeatArgs) => void;
+	'deploy': (args: DeployArgs) => void;
 	'deploy-turret': (args: DeployArgs) => void;
 	'damage-turret': (args: string) => void;
 	'vent-turret': () => void;
