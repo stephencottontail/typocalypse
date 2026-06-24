@@ -169,7 +169,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 
 	validPrimaryWord (input: string[]): boolean
 	{
-		if (input[1] === this.primaryWords[this.counter]) {
+		if (input[0] === this.primaryWords[this.counter]) {
 			return true;
 		}
 
