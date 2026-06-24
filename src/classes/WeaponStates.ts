@@ -18,7 +18,9 @@ export class DockedState extends WeaponState<'docked'>
 			newStatus: 'DCK\'D'
 		});
 
-		EventBus.emit('update-battery', this.weapon.batteryUsage.reload);
+		if (this.weapon.ammo !== this.weapon.maxAmmo) {
+			EventBus.emit('update-battery', this.weapon.batteryUsage.reload);
+		}
 
 		EventBus.emit('update-ammo-display', {
 			weapon: this.weapon.key,
