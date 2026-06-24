@@ -1,8 +1,7 @@
 import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
 import { WeaponState, Weapon } from './Weapon';
-import { PRIMARY } from '../constants/ammo';
-import { tickRate } from '../constants/tickRate';
+import { PRIMARY_AMMO, tickRate } from '../constants';
 
 class IdleState extends WeaponState<'idle'>
 {
@@ -43,7 +42,7 @@ class ReloadingState extends WeaponState<'reloading'>
 		if (time >= this.weapon.nextTickTime) {
 			EventBus.emit('update-ammo-display', {
 				weapon: 'primary',
-				newAmmoTotal: PRIMARY
+				newAmmoTotal: PRIMARY_AMMO
 			});
 			EventBus.emit('reload-primary-complete');
 			this.weapon.changeState('idle');

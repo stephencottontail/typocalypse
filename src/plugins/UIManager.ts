@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { type WeaponAmmoArgs, type WeaponHeatArgs, EventBus } from '../classes/EventBus';
-import { TILE_W, TILE_H, OK, WARN, FAIL, PRIMARY, TURRET } from '../constants';
+import { TILE_W, TILE_H, OK, WARN, FAIL, PRIMARY_AMMO, TURRET_AMMO } from '../constants';
 import { Game } from '../game/scenes/Game';
 
 export class UIManager extends Phaser.Plugins.ScenePlugin
@@ -63,8 +63,8 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 		this.echoText = scene.add.bitmapText(8, 18 * 8, 'five').setTintMode(Phaser.TintModes.FILL);
 
 		this.statusDisplays = {
-			'primary': scene.add.bitmapText(TILE_W, TILE_H * 3 + 24, 'five', `PRIMARY\nAMMO: ${PRIMARY}    STAT: READY`).setTintMode(Phaser.TintModes.FILL),
-			'turret': scene.add.bitmapText(TILE_W, TILE_H * 3 + 42, 'five', `TURRET      [>.......] \nAMMO: ${TURRET}    STAT: DCK'D`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL)
+			'primary': scene.add.bitmapText(TILE_W, TILE_H * 3 + 24, 'five', `PRIMARY\nAMMO: ${PRIMARY_AMMO}    STAT: READY`).setTintMode(Phaser.TintModes.FILL),
+			'turret': scene.add.bitmapText(TILE_W, TILE_H * 3 + 42, 'five', `TURRET      [>.......] \nAMMO: ${TURRET_AMMO}    STAT: DCK'D`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL)
 		};
 
 		group.addMultiple([headerText, this.htopText, this.statusDisplays.primary, this.statusDisplays.turret, this.echoText], true);

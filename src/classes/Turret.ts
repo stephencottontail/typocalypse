@@ -2,7 +2,7 @@ import { Game } from '../game/scenes/Game';
 import { type DeployArgs, EventBus } from './EventBus';
 import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TILE_W, TILE_H, TURRET, towers, tickRate } from '../constants';
+import { TILE_W, TILE_H, TURRET_AMMO, towers, tickRate } from '../constants';
 
 export class Turret extends Weapon
 {
@@ -29,8 +29,8 @@ export class Turret extends Weapon
 			ventPerTick: 9
 		};
 
-		this.ammo = TURRET;
-		this.maxAmmo = TURRET;
+		this.ammo = TURRET_AMMO;
+		this.maxAmmo = TURRET_AMMO;
 		this.range = [
 			[-1, +0], [0, 0], [+1, 0],
 			[-1, +1], [0, +1], [+1, +1],

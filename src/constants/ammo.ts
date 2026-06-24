@@ -1,3 +1,3 @@
-export const PRIMARY: number = 8;
-export const TURRET: number = 8;
+export const PRIMARY_AMMO: number = 8;
+export const TURRET_AMMO: number = 8;
 
