@@ -107,6 +107,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 		if (enemy !== undefined) {
 			const newHealth = enemy.health -= 1;
+			scene.cameras.main.shake(115, 0.015);
 
 			if (newHealth <= 0) {
 				this.remove(enemy.id);
@@ -117,7 +118,6 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 				});
 
 				this.setRegistry(registry);
-				scene.cameras.main.shake(115, 0.015);
 				enemy.sprite.setTint(HEALTH[newHealth]);
 			}
 		}
