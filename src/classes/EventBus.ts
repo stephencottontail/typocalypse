@@ -20,6 +20,14 @@ export type DeployArgs = {
 	location: string;
 }
 
+export type RecallArgs = {
+	key: 'turret' | 'sword' | 'flame' | 'sniper';
+}
+
+export type VentArgs = {
+	key: 'turret' | 'sword' | 'flame' | 'sniper';
+}
+
 interface EventMap {
 	'log': (args: Record<'content', string[][]>) => void;
 	'update-battery': (args: number) => void;
@@ -27,12 +35,10 @@ interface EventMap {
 	'update-ammo-display': (args: WeaponAmmoArgs) => void;
 	'update-heat-display': (args: WeaponHeatArgs) => void;
 	'deploy': (args: DeployArgs) => void;
+	'recall': (args: RecallArgs) => void;
+	'vent': (args: VentArgs) => void;
 	'damage-turret': (args: string) => void;
-	'vent-turret': () => void;
-	'recall-turret': () => void;
 	'damage-sword': (args: string) => void;
-	'vent-sword': () => void;
-	'recall-sword': () => void;
 	'load-primary': (args: Record<string, string[]>) => void;
 	'reload-primary': () => void;
 	'reload-primary-complete': () => void;

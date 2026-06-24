@@ -1,5 +1,4 @@
 import { Game } from '../game/scenes/Game';
-import { EventBus } from './EventBus';
 import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
 import { TILE_W, TILE_H, SWORD_AMMO, tickRate } from '../constants';
@@ -47,13 +46,6 @@ export class Sword extends Weapon
 			cooldown: new CooldownState(this)
 		}
 		this.changeState('docked');
-
-		EventBus.on('vent-sword', () => {
-			this.changeState('cooldown');
-		});
-		EventBus.on('recall-sword', () => {
-			this.changeState('docked');
-		});
 	}
 }
 

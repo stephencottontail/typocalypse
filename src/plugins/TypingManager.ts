@@ -5,6 +5,7 @@ import { Game } from '../game/scenes/Game';
 import { tileToWorldXY } from '../utils';
 
 type DeployCommand = [string, 'turret' | 'sword' | 'flame' | 'sniper', string];
+type WeaponCommand = [string, 'turret' | 'sword' | 'flame' | 'sniper'];
 
 export class TypingManager extends Phaser.Plugins.ScenePlugin
 {
@@ -129,19 +130,19 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 				break;
 
 			case 'recall':
-				if (this.validRecall(inputParts)) {
+				if (this.validRecall(inputParts as WeaponCommand)) {
 					this.events.emit('log', {
 						content: [[`Recalling ${inputParts[1].toUpperCase()}...`]]
 					});
-					this.events.emit(`recall-${inputParts[1]}`);
+					this.events.emit('recall', { key: inputParts[1] });
 				}
 				
 				this.resetDisplay();
 				break;
 
 			case 'vent':
-				if (this.validVent(inputParts)) {
-					this.events.emit(`vent-${inputParts[1]}`);
+				if (this.validVent(inputParts as WeaponCommand)) {
+					this.events.emit('vent', { key: inputParts[1] });
 				}
 
 				this.resetDisplay();
@@ -177,6 +178,8 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		return false;
 	}
 
+	// TODO: we should move checks: these should only validate typing and
+	// weapon manager should check whether command can be completed
 	validDeploy (input: string[]): input is DeployCommand
 	{
 		const validLocations = ['q', 'w', 'e', 'r', 'a', 's', 'd', 'f', 'z', 'x', 'c', 'v'];
@@ -206,7 +209,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		return true;
 	}
 
-	validVent (input: string[]): boolean
+	validVent (input: WeaponCommand): boolean
 	{
 		if (typeof input[1] === undefined || ! this.validWeapons.includes(input[1])) {
 			return false;
@@ -215,8 +218,16 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		return true;
 	}
 
-	validRecall (input: string[]): boolean
+	validRecall (input: WeaponCommand): boolean
 	{
+		if (this.locationMap.get(input[1]) === undefined) {
+			EventBus.emit('log', {
+				content: [[`${input[1].toUpperCase()}: not deployed`]]
+			});
+
+			return false;
+		}
+
 		if (typeof input[1] === undefined || ! this.validWeapons.includes(input[1])) {
 			return false;
 		}

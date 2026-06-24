@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { type DeployArgs, EventBus } from '../classes/EventBus';
+import { type DeployArgs, type VentArgs, type RecallArgs, EventBus } from '../classes/EventBus';
 import { Weapon } from '../classes';
 import { towers } from '../constants';
 import { Game } from '../game/scenes/Game';
@@ -27,6 +27,29 @@ export class WeaponManager extends Phaser.Plugins.ScenePlugin
 			const weapon = this.weapons[key]
 
 			weapon.changeState('deployed', scene, towers[location], weapon.sprite);
+		});
+
+		EventBus.on('vent', (input: VentArgs) => {
+			const { key } = input;
+			const weapon = this.weapons[key];
+
+			if (weapon.heat !== 0) {
+				weapon.changeState('cooldown');
+			} else {
+				EventBus.emit('log', {
+					content: [
+						[`${key.toUpperCase()} not venting:`],
+						['  Heat at 0']
+					]
+				});
+			}
+		});
+
+		EventBus.on('recall', (input: RecallArgs) => {
+			const { key } = input;
+			const weapon = this.weapons[key];
+
+			weapon.changeState('docked');
 		});
 	}
 
