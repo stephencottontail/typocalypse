@@ -4,6 +4,8 @@ import { PRIMARY_AMMO, prompt } from '../constants';
 import { Game } from '../game/scenes/Game';
 import { tileToWorldXY } from '../utils';
 
+type DeployCommand = [string, 'turret' | 'sword' | 'flame' | 'sniper', string];
+
 export class TypingManager extends Phaser.Plugins.ScenePlugin
 {
 	scene: Phaser.Scene;
@@ -12,16 +14,17 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 	promptEnd: string;
 	typedText: string;
 	display: Phaser.GameObjects.BitmapText;
-	primary: Phaser.GameObjects.BitmapText;
 	primaryWords: string[];
 	counter: number;
 	validWeapons: string[];
+	locationMap: Map<'turret' | 'sword' | 'flame' | 'sniper', string>;
 
 	constructor (scene: Game, pluginManager: Phaser.Plugins.PluginManager, pluginKey: string)
 	{
 		super(scene, pluginManager, pluginKey);
 
 		this.scene = scene;
+		this.locationMap = new Map();
 	}
 
 	boot ()
@@ -36,7 +39,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		const coords = tileToWorldXY(prompt);
 
 		this.counter = 0;
-		this.validWeapons = ['turret'];
+		this.validWeapons = ['turret', 'sword'];
 
 		this.promptStart = '# ';
 		this.promptEnd = '_';
@@ -105,18 +108,20 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 
 	validateInput ()
 	{
-		const inputParts: string[] = this.typedText.toLowerCase().replace(/\u0020{2,}/g, '\u0020').split(' ');
+		const inputParts: string[] = this.typedText.toLowerCase().replace(/\u0020{2,}/g, '\u0020').split(' ').slice(1);
 
-		switch (inputParts[1]) {
+		switch (inputParts[0]) {
 			case 'deploy':
 				if (this.validDeploy(inputParts)) {
 					const deployArgs: DeployArgs = {
-						location: inputParts[3]
+						location: inputParts[2]
 					};
 					this.events.emit('log', {
-						content: [[`Deploying ${inputParts[2].toUpperCase()}...`]]
+						content: [[`Deploying ${inputParts[1].toUpperCase()}...`]]
 					});
-					this.events.emit(`deploy-${inputParts[2]}`, deployArgs);
+					this.events.emit(`deploy-${inputParts[1]}`, deployArgs);
+					
+					this.locationMap.set(inputParts[1], inputParts[2]);
 				}
 
 				this.resetDisplay();
@@ -125,9 +130,9 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 			case 'recall':
 				if (this.validRecall(inputParts)) {
 					this.events.emit('log', {
-						content: [[`Recalling ${inputParts[2].toUpperCase()}...`]]
+						content: [[`Recalling ${inputParts[1].toUpperCase()}...`]]
 					});
-					this.events.emit(`recall-${inputParts[2]}`);
+					this.events.emit(`recall-${inputParts[1]}`);
 				}
 				
 				this.resetDisplay();
@@ -135,7 +140,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 
 			case 'vent':
 				if (this.validVent(inputParts)) {
-					this.events.emit(`vent-${inputParts[2]}`);
+					this.events.emit(`vent-${inputParts[1]}`);
 				}
 
 				this.resetDisplay();
@@ -171,15 +176,29 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		return false;
 	}
 
-	validDeploy (input: string[]): boolean
+	validDeploy (input: string[]): input is DeployCommand
 	{
 		const validLocations = ['q', 'w', 'e', 'r', 'a', 's', 'd', 'f', 'z', 'x', 'c', 'v'];
 
-		if (typeof input[2] === undefined || ! this.validWeapons.includes(input[2])) {
+		if (typeof input[1] === undefined || ! this.validWeapons.includes(input[1])) {
+			EventBus.emit('log', {
+				content: [[`${input[1].toUpperCase()}: invalid weapon`]]
+			});
 			return false;
 		}
 
-		if (typeof input[3] === undefined || ! validLocations.includes(input[3])) {
+		if (typeof input[2] === undefined || ! validLocations.includes(input[2])) {
+			EventBus.emit('log', {
+				content: [[`${input[2].toUpperCase()}: invalid location`]]
+			});
+			return false;
+		}
+
+		if ([...this.locationMap.values()].includes(input[2])) {
+			EventBus.emit('log', {
+				content: [[`${input[2].toUpperCase()}: occupied`]]
+			});
+
 			return false;
 		}
 
@@ -188,7 +207,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 
 	validVent (input: string[]): boolean
 	{
-		if (typeof input[2] === undefined || ! this.validWeapons.includes(input[2])) {
+		if (typeof input[1] === undefined || ! this.validWeapons.includes(input[1])) {
 			return false;
 		}
 
@@ -197,7 +216,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 
 	validRecall (input: string[]): boolean
 	{
-		if (typeof input[2] === undefined || ! this.validWeapons.includes(input[2])) {
+		if (typeof input[1] === undefined || ! this.validWeapons.includes(input[1])) {
 			return false;
 		}
 

@@ -7,7 +7,7 @@ type WeaponStatusArgs = {
 
 export type WeaponAmmoArgs = {
 	weapon: string;
-	newAmmoTotal: number;
+	newAmmoTotal: number | undefined;
 }
 
 export type WeaponHeatArgs = {
@@ -29,6 +29,10 @@ interface EventMap {
 	'damage-turret': (args: string) => void;
 	'vent-turret': () => void;
 	'recall-turret': () => void;
+	'deploy-sword': (args: DeployArgs) => void;
+	'damage-sword': (args: string) => void;
+	'vent-sword': () => void;
+	'recall-sword': () => void;
 	'load-primary': (args: Record<string, string[]>) => void;
 	'reload-primary': () => void;
 	'reload-primary-complete': () => void;

@@ -22,7 +22,7 @@ export class DockedState extends WeaponState<'docked'>
 
 		EventBus.emit('update-ammo-display', {
 			weapon: this.weapon.key,
-			newAmmoTotal: this.weapon.maxAmmo
+			newAmmoTotal: this.weapon.maxAmmo || undefined
 		});
 
 		this.weapon.heatDisplayWarning = false;
@@ -57,14 +57,18 @@ export class DeployedState extends WeaponState<'deployed'>
 {
 	enter (scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container)
 	{
+		const offsetX = this.weapon.key === 'turret' || this.weapon.key === 'sword' ? -8 : 0;
+		const offsetY = this.weapon.key === 'sword' ? -8 : 0;
+
 		sprite.setActive(true).setVisible(true);
+
 		scene.gridEngine.addCharacter({
 			id: this.weapon.key,
 			labels: ['weapon'],
 			container: sprite,
 			startPosition: location,
-			offsetX: this.weapon.key === 'turret' ? -8 : 0,
-			offsetY: 0
+			offsetX: offsetX,
+			offsetY: offsetY
 		});
 
 		this.weapon.deployTime = scene.time.now;

@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
-import { Primary, Turret, EventBus, WordGenerator } from '../../classes';
-import { W, H, TILE_W, TILE_H, towers, tickRate } from '../../constants';
+import { Primary, Turret, Sword, EventBus, WordGenerator } from '../../classes';
+import { W, H, TILE_W, TILE_H, TURRET_COLOR, SWORD_COLOR, towers, tickRate } from '../../constants';
 import paths from '../../data/paths';
 import { EnemyManager, LogManager, TypingManager, UIManager } from '../../plugins';
 import { getSpriteByPosition, returnMapData, returnPathSequence } from '../../utils';
@@ -17,6 +17,7 @@ export class Game extends Phaser.Scene
 	camera: Phaser.Cameras.Scene2D.Camera;
 	pathData: number[][];
 	turret: Turret;
+	sword: Sword;
 	primary: Primary;
 	tickAccumulator: number;
 	ticks: number;
@@ -104,7 +105,8 @@ export class Game extends Phaser.Scene
 		this.typingManager.create();
 		this.enemyManager.create();
 		this.logManager.create();
-		this.turret = new Turret(this, 0x00ffff, getSpriteByPosition([5, 4]))
+		this.turret = new Turret(this, TURRET_COLOR, getSpriteByPosition([5, 4]))
+		this.sword = new Sword(this, SWORD_COLOR, getSpriteByPosition([5, 3]));
 		this.primary = new Primary(this);
 
 		EventBus.emit('log', {
