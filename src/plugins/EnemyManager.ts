@@ -48,7 +48,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 		for (let i = count; i > 0; i-- ) {
 			const sprite = this.group.get(0, 0, 'sprites', getSpriteByPosition([6, 2]));
-			const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
+			//const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
+			const geId = ['clyde', 'inky', 'pinky', 'blinky'][i - 1];
 			const health = 4;
 			const progress = i - 1;
 
@@ -93,29 +94,32 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 	assignDamage (args: WeaponDamageArgs)
 	{
-		// TODO: rework because geId is now an array
 		const { key, geId } = args;
 		const scene = this.scene as Game;
 		const registry = this.getRegistry();
-		const enemy = registry.get(geId[0]);
 
 		console.log(key);
-		if (enemy !== undefined) {
-			const newHealth = enemy.health -= 1;
-			scene.cameras.main.shake(115, 0.015);
+		console.log('damage', geId);
+		geId.forEach((id) => {
+			const enemy = registry.get(id);
 
-			if (newHealth <= 0) {
-				this.remove(enemy.id);
-			} else {
-				registry.set(enemy.id, {
-					...enemy,
-					health: newHealth
-				});
+			if (enemy !== undefined) {
+				const newHealth = enemy.health -= 1;
+				scene.cameras.main.shake(115, 0.015);
 
-				this.setRegistry(registry);
-				enemy.sprite.setTint(HEALTH[Math.min(4, newHealth)]);
+				if (newHealth <= 0) {
+					this.remove(enemy.id);
+				} else {
+					registry.set(enemy.id, {
+						...enemy,
+						health: newHealth
+					});
+
+					this.setRegistry(registry);
+					enemy.sprite.setTint(HEALTH[Math.min(4, newHealth)]);
+				}
 			}
-		}
+		});
 	}
 
 	remove (geId: string)

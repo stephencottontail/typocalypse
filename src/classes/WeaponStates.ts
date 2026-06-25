@@ -63,7 +63,7 @@ export class DeployedState extends WeaponState<'deployed'>
 			'turret': { x: -8, y: 0 },
 			'sword': { x: -8, y: -8 },
 			'flame': { x: -32, y: 0 },
-			'sniper': { x: -48, y: 0 }
+			'sniper': { x: -40, y: 0 }
 		};
 
 		sprite.setActive(true).setVisible(true);
@@ -104,10 +104,11 @@ export class IdleState extends WeaponState<'idle'>
 	}
 	update (time: number)
 	{
-		let geId = this.weapon.acquireTarget();
 		let heatDisplaySegments: number;
 
 		if (time >= this.weapon.nextTickTime) {
+			let geId = this.weapon.acquireTarget();
+
 			this.weapon.heat += this.weapon.heatRate;
 			heatDisplaySegments = Math.floor(this.weapon.heat / this.weapon.MAX_HEAT * this.weapon.HEAT_DISPLAY_SEGMENTS);
 			EventBus.emit('update-heat-display', { 
@@ -142,7 +143,7 @@ export class IdleState extends WeaponState<'idle'>
 				this.weapon.changeState('cooldown');
 			}
 
-			if (geId) {
+			if (geId !== undefined) {
 				this.weapon.changeState('firing', geId);
 			}
 
