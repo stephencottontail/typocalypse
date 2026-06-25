@@ -1,3 +1,4 @@
+export * from './Weapon';
 export * from './Primary';
 export * from './Turret';
 export * from './Sword';

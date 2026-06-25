@@ -3,15 +3,16 @@ import { GridEngine, GridEngineConfig } from 'grid-engine';
 import { Primary, Turret, Sword, EventBus, WordGenerator } from '../../classes';
 import { W, H, TILE_W, TILE_H, TURRET_COLOR, SWORD_COLOR, towers, tickRate } from '../../constants';
 import paths from '../../data/paths';
-import { EnemyManager, LogManager, TypingManager, UIManager } from '../../plugins';
+import { EnemyManager, LogManager, TypingManager, UIManager, WeaponManager } from '../../plugins';
 import { getSpriteByPosition, returnMapData, returnPathSequence } from '../../utils';
 
 export class Game extends Phaser.Scene
 {
 	private typingManager: TypingManager;
 	enemyManager: EnemyManager;
-	uiManager: UIManager;
 	logManager: LogManager;
+	uiManager: UIManager;
+	weaponManager: WeaponManager;
 	generator!: WordGenerator;
 	gridEngine!: GridEngine;
 	camera: Phaser.Cameras.Scene2D.Camera;
@@ -64,6 +65,11 @@ export class Game extends Phaser.Scene
 			url: LogManager,
 			sceneKey: 'logManager'
 		});
+		this.load.scenePlugin({
+			key: 'weaponManager',
+			url: WeaponManager,
+			sceneKey: 'weaponManager'
+		});
 	}
 
 	create ()
@@ -72,7 +78,6 @@ export class Game extends Phaser.Scene
 		this.tickAccumulator = 0;
 		this.ticks = 0;
 		this.generator = new WordGenerator(this);
-
 
 		const choice = Math.floor(Math.random() * Object.values(paths).length);
 		this.pathData = paths[choice];
@@ -105,9 +110,16 @@ export class Game extends Phaser.Scene
 		this.typingManager.create();
 		this.enemyManager.create();
 		this.logManager.create();
+
 		this.turret = new Turret(this, TURRET_COLOR, getSpriteByPosition([5, 4]))
 		this.sword = new Sword(this, SWORD_COLOR, getSpriteByPosition([5, 3]));
 		this.primary = new Primary(this);
+		this.weaponManager.create({
+			turret: this.turret,
+			sword: this.sword,
+			flame: this.primary,
+			sniper: this.primary
+		});
 
 		EventBus.emit('log', {
 			content: [

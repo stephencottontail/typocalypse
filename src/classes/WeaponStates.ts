@@ -172,7 +172,7 @@ export class FiringState extends WeaponState<'firing'>
 			this.weapon.changeState('reloading');
 		}
 
-		EventBus.emit(`damage-${this.weapon.key}`, target);
+		EventBus.emit('damage', { key: this.weapon.key, geId: target });
 		this.weapon.changeState('idle');
 	}
 	exit () {}

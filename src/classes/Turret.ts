@@ -1,8 +1,7 @@
 import { Game } from '../game/scenes/Game';
-import { type DeployArgs, EventBus } from './EventBus';
 import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TILE_W, TILE_H, TURRET_AMMO, towers, tickRate } from '../constants';
+import { TILE_W, TILE_H, TURRET_AMMO, tickRate } from '../constants';
 
 export class Turret extends Weapon
 {
@@ -48,16 +47,6 @@ export class Turret extends Weapon
 			cooldown: new CooldownState(this)
 		}
 		this.changeState('docked');
-
-		EventBus.on('deploy-turret', (input: DeployArgs) => {
-			this.changeState('deployed', scene, towers[input.location], this.sprite);
-		});
-		EventBus.on('vent-turret', () => {
-			this.changeState('cooldown');
-		});
-		EventBus.on('recall-turret', () => {
-			this.changeState('docked');
-		});
 	}
 }
 
