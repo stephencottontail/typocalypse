@@ -40,7 +40,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		const coords = tileToWorldXY(prompt);
 
 		this.counter = 0;
-		this.validWeapons = ['turret', 'sword'];
+		this.validWeapons = ['turret', 'sword', 'flame', 'sniper'];
 
 		this.promptStart = '# ';
 		this.promptEnd = '_';

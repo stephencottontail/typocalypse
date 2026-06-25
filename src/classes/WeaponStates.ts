@@ -59,8 +59,12 @@ export class DeployedState extends WeaponState<'deployed'>
 {
 	enter (scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container)
 	{
-		const offsetX = this.weapon.key === 'turret' || this.weapon.key === 'sword' ? -8 : 0;
-		const offsetY = this.weapon.key === 'sword' ? -8 : 0;
+		const offsets: Record<string, Record<string, number>> = {
+			'turret': { x: -8, y: 0 },
+			'sword': { x: -8, y: -8 },
+			'flame': { x: -32, y: 0 },
+			'sniper': { x: -48, y: 0 }
+		};
 
 		sprite.setActive(true).setVisible(true);
 
@@ -69,8 +73,8 @@ export class DeployedState extends WeaponState<'deployed'>
 			labels: ['weapon'],
 			container: sprite,
 			startPosition: location,
-			offsetX: offsetX,
-			offsetY: offsetY
+			offsetX: offsets[this.weapon.key].x,
+			offsetY: offsets[this.weapon.key].y
 		});
 
 		this.weapon.deployTime = scene.time.now;

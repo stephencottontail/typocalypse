@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { GridEngine, GridEngineConfig } from 'grid-engine';
-import { Primary, Turret, Sword, EventBus, WordGenerator } from '../../classes';
-import { W, H, TILE_W, TILE_H, TURRET_COLOR, SWORD_COLOR, towers, tickRate } from '../../constants';
+import { Primary, Turret, Sword, Flame, Sniper, EventBus, WordGenerator } from '../../classes';
+import { W, H, TILE_W, TILE_H, TURRET_COLOR, SWORD_COLOR, FLAME_COLOR, SNIPER_COLOR, towers, tickRate } from '../../constants';
 import paths from '../../data/paths';
 import { EnemyManager, LogManager, TypingManager, UIManager, WeaponManager } from '../../plugins';
 import { getSpriteByPosition, returnMapData, returnPathSequence } from '../../utils';
@@ -19,6 +19,8 @@ export class Game extends Phaser.Scene
 	pathData: number[][];
 	turret: Turret;
 	sword: Sword;
+	flame: Flame;
+	sniper: Sniper;
 	primary: Primary;
 	tickAccumulator: number;
 	ticks: number;
@@ -113,12 +115,14 @@ export class Game extends Phaser.Scene
 
 		this.turret = new Turret(this, TURRET_COLOR, getSpriteByPosition([5, 4]))
 		this.sword = new Sword(this, SWORD_COLOR, getSpriteByPosition([5, 3]));
+		this.flame = new Flame(this, FLAME_COLOR, getSpriteByPosition([4, 6]));
+		this.sniper = new Sniper(this, SNIPER_COLOR, getSpriteByPosition([4, 12]));
 		this.primary = new Primary(this);
 		this.weaponManager.create({
 			turret: this.turret,
 			sword: this.sword,
-			flame: this.primary,
-			sniper: this.primary
+			flame: this.flame,
+			sniper: this.sniper
 		});
 
 		EventBus.emit('log', {
