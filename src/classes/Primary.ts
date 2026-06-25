@@ -21,7 +21,7 @@ class FiringState extends WeaponState<'firing'>
 {
 	enter (target: string | null)
 	{
-		EventBus.emit('damage-primary', target);
+		EventBus.emit('damage', { key: 'primary', geId: target });
 
 		this.weapon.changeState('idle');
 	}

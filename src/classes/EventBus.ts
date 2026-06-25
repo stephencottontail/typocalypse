@@ -5,6 +5,11 @@ type WeaponStatusArgs = {
 	newStatus: string;
 }
 
+export type WeaponDamageArgs = {
+	key: string;
+	geId: string;
+}
+
 export type WeaponAmmoArgs = {
 	weapon: string;
 	newAmmoTotal: number | undefined;
@@ -37,13 +42,11 @@ interface EventMap {
 	'deploy': (args: DeployArgs) => void;
 	'recall': (args: RecallArgs) => void;
 	'vent': (args: VentArgs) => void;
-	'damage-turret': (args: string) => void;
-	'damage-sword': (args: string) => void;
+	'damage': (args: WeaponDamageArgs) => void;
 	'load-primary': (args: Record<string, string[]>) => void;
 	'reload-primary': () => void;
 	'reload-primary-complete': () => void;
 	'shot-primary': () => void;
-	'damage-primary': (args: string) => void;
 }
 
 class CustomEventEmitter extends Phaser.Events.EventEmitter

@@ -1,8 +1,8 @@
 import * as Phaser from 'phaser';
-import { EventBus } from '../classes/EventBus';
-import { HEALTH } from '../constants/health';
+import { type WeaponDamageArgs, EventBus } from '../classes';
+import { HEALTH } from '../constants';
 import { Game } from '../game/scenes/Game';
-import { getSpriteByPosition } from '../utils/getSpriteByPosition';
+import { getSpriteByPosition } from '../utils';
 
 export type EnemyRecord = {
 	id: string;
@@ -37,16 +37,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			maxSize: this.MAX_SIZE
 		});
 
-		EventBus.on('damage-primary', (enemy: string) => {
-			this.assignDamage(enemy);
-		});
-
-		EventBus.on('damage-turret', (enemy: string) => {
-			this.assignDamage(enemy);
-		});
-
-		EventBus.on('damage-sword', (enemy: string) => {
-			this.assignDamage(enemy);
+		EventBus.on('damage', (args: WeaponDamageArgs) => {
+			this.assignDamage(args);
 		});
 	}
 
@@ -57,12 +49,12 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		for (let i = count; i > 0; i-- ) {
 			const sprite = this.group.get(0, 0, 'sprites', getSpriteByPosition([6, 2]));
 			const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
-			const health = 3;
+			const health = 4;
 			const progress = i - 1;
 
 			this._enemyRegistry.set(geId, {
 				id: geId,
-				sprite: sprite.setTint(HEALTH[health]),
+				sprite: sprite.setTint(HEALTH[Math.min(4, health)]),
 				progress: progress,
 				health: health
 			});
@@ -99,12 +91,14 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		});
 	}
 
-	assignDamage (geId: string)
+	assignDamage (args: WeaponDamageArgs)
 	{
+		const { key, geId } = args;
 		const scene = this.scene as Game;
 		const registry = this.getRegistry();
 		const enemy = registry.get(geId);
 
+		console.log(key);
 		if (enemy !== undefined) {
 			const newHealth = enemy.health -= 1;
 			scene.cameras.main.shake(115, 0.015);
@@ -118,7 +112,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 				});
 
 				this.setRegistry(registry);
-				enemy.sprite.setTint(HEALTH[newHealth]);
+				enemy.sprite.setTint(HEALTH[Math.min(4, newHealth)]);
 			}
 		}
 	}
