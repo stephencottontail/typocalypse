@@ -93,10 +93,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 	assignDamage (args: WeaponDamageArgs)
 	{
+		// TODO: rework because geId is now an array
 		const { key, geId } = args;
 		const scene = this.scene as Game;
 		const registry = this.getRegistry();
-		const enemy = registry.get(geId);
+		const enemy = registry.get(geId[0]);
 
 		console.log(key);
 		if (enemy !== undefined) {

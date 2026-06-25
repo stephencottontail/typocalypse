@@ -45,5 +45,30 @@ export class Flame extends Weapon
 		}
 		this.changeState('docked');
 	}
+
+	// TODO: change to get all enemies
+	acquireTarget (): string[] | undefined
+	{
+		let geId = '';
+		const registryValues = this.scene.enemyManager.getRegistry().values();
+		let step = registryValues.next();
+
+		while (!step.done) {
+			const position = this.scene.mapSequence[step.value.progress];
+
+			if (this.affectedTiles.has(`${position.x},${position.y}`)) {
+				geId = step.value.id;
+				break;
+			}
+
+			step = registryValues.next();
+		}
+
+		if (geId) {
+			return [geId];
+		}
+
+		return undefined;
+	}
 }
 

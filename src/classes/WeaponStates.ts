@@ -104,10 +104,8 @@ export class IdleState extends WeaponState<'idle'>
 	}
 	update (time: number)
 	{
-		let geId = '';
+		let geId = this.weapon.acquireTarget();
 		let heatDisplaySegments: number;
-		const registryValues = this.weapon.scene.enemyManager.getRegistry().values();
-		let step = registryValues.next();
 
 		if (time >= this.weapon.nextTickTime) {
 			this.weapon.heat += this.weapon.heatRate;
@@ -142,17 +140,6 @@ export class IdleState extends WeaponState<'idle'>
 
 			if (this.weapon.heat >= this.weapon.MAX_HEAT) {
 				this.weapon.changeState('cooldown');
-			}
-
-			while (!step.done) {
-				const position = this.weapon.scene.mapSequence[step.value.progress];
-
-				if (this.weapon.affectedTiles.has(`${position.x},${position.y}`)) {
-					geId = step.value.id;
-					break;
-				}
-
-				step = registryValues.next();
 			}
 
 			if (geId) {
