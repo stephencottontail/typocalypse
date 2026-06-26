@@ -20,7 +20,7 @@ export const endpoints: Record<string, Phaser.Types.Math.Vector2Like> = {
 	'end': { x: 35, y: 13 }
 }
 
-export const prompt: Phaser.Types.Math.Vector2Like = { x: 1, y: 20 };
+export const prompt: Phaser.Types.Math.Vector2Like = { x: 1, y: 25 };
 
 export const primary: Phaser.Types.Math.Vector2Like = { x: 26, y: 2 };
 

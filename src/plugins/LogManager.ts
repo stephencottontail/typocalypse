@@ -17,7 +17,7 @@ export class LogManager extends Phaser.Plugins.ScenePlugin
 		super(scene, pluginManager, pluginKey);
 
 		this.scene = scene as Game;
-		this.MAX_LOG_LENGTH = 7;
+		this.MAX_LOG_LENGTH = 4;
 		this.MAX_ENTRY_LENGTH = 33;
 		this.logText = [];
 		this.logs = [];
@@ -73,10 +73,10 @@ export class LogManager extends Phaser.Plugins.ScenePlugin
 	create ()
 	{
 		const scene = this.scene as Game;
-		const coords = tileToWorldXY( { x: 16, y: 3 } );
+		const coords = tileToWorldXY( { x: 1, y: 1 } );
 		const mask = scene.add.graphics();
 
-		this.container = scene.add.container(coords.x + 2, coords.y).setDepth(1000);
+		this.container = scene.add.container(coords.x, coords.y - 1).setDepth(1000);
 		if (mask !== undefined) {
 			mask.fillStyle(0xffffff);
 			// the font width doesn't exactly line up with the sprite

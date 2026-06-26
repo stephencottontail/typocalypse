@@ -54,20 +54,20 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 		this.batteryValue = 800;
 
 		const scene = this.scene as Game;
-		const headerText = scene.add.bitmapText(8, 8, 'five', 'MechOS 3.14v24                              UPTIME 8:45 11:01').setTintMode(Phaser.TintModes.FILL);
+		const headerText = scene.add.bitmapText(8, 8, 'five', 'MechOS 3.14v24                              UPTIME 8:45 11:01').setTintMode(Phaser.TintModes.FILL).setVisible(false);
 		const group = scene.add.group({
 			classType: Phaser.GameObjects.BitmapText
 		});
 
-		this.htopText = scene.add.bitmapText(TILE_W, TILE_H * 3, 'five', `BAT: [=======>]    ${this.batteryValue.toString()}\nPWR: [FAIL....]    !!!`).setTintMode(Phaser.TintModes.FILL);
-		this.echoText = scene.add.bitmapText(8, 18 * 8, 'five').setTintMode(Phaser.TintModes.FILL);
+		this.htopText = scene.add.bitmapText(TILE_W, TILE_H * 5, 'five', `BAT: [=======>]    ${this.batteryValue.toString()}\nPWR: [FAIL....]    !!!`).setTintMode(Phaser.TintModes.FILL).setVisible(false);
+		this.echoText = scene.add.bitmapText(8, 23 * 8, 'five').setTintMode(Phaser.TintModes.FILL);
 
 		this.statusDisplays = {
-			'primary': scene.add.bitmapText(TILE_W, TILE_H * 3 + 24, 'five', `PRIMARY\nAMMO: ${PRIMARY_AMMO}    STAT: READY`).setTintMode(Phaser.TintModes.FILL),
-			'turret': scene.add.bitmapText(TILE_W, TILE_H * 3 + 42, 'five', `TURRET      [>.......] \nAMMO: ${TURRET_AMMO}    STAT: DCK'D`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL),
-			'sword': scene.add.bitmapText(TILE_W, TILE_H * 3 + 60, 'five', 'SWORD       [>.......] \nAMMO: -    STAT: DCK\'D').setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL),
-			'flame': scene.add.bitmapText(TILE_W, TILE_H * 3 + 78, 'five', 'FLAME       [>.......] \nAMMO: -    STAT: DCK\'D').setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL),
-			'sniper': scene.add.bitmapText(TILE_W, TILE_H * 3 + 96, 'five', 'SNIPER      [>.......] \nAMMO: -    STAT: DCK\'D').setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL)
+			'primary': scene.add.bitmapText(TILE_W, TILE_H * 6, 'five', `PRIMARY\nAMMO: ${PRIMARY_AMMO}    STAT: READY`).setTintMode(Phaser.TintModes.FILL),
+			'turret': scene.add.bitmapText(TILE_W, TILE_H * 6 + 24, 'five', `TURRET      [>.......] \nAMMO: ${TURRET_AMMO}    STAT: DCK'D`).setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL),
+			'sword': scene.add.bitmapText(TILE_W, TILE_H * 6 + 24 + 24, 'five', 'SWORD       [>.......] \nAMMO: -    STAT: DCK\'D').setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL),
+			'flame': scene.add.bitmapText(TILE_W, TILE_H * 6 + 24 + 24 + 24, 'five', 'FLAME       [>.......] \nAMMO: -    STAT: DCK\'D').setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL),
+			'sniper': scene.add.bitmapText(TILE_W, TILE_H * 6 + 24 + 24 + 24 + 24, 'five', 'SNIPER      [>.......] \nAMMO: -    STAT: DCK\'D').setTintMode(Phaser.TintModes.FILL).setCharacterTint(13, 4, 1, OK).setCharacterTint(17, 2, 2, WARN).setCharacterTint(19, 2, 1, FAIL)
 		};
 
 		group.addMultiple([headerText, this.htopText, this.statusDisplays.primary, this.statusDisplays.turret, this.statusDisplays.sword, this.echoText], true);

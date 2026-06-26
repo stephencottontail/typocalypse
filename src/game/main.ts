@@ -11,8 +11,8 @@ import { EnemyManager, TypingManager } from '../plugins';
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
 const config: Phaser.Types.Core.GameConfig = {
     type: Phaser.AUTO,
-    width: 320,
-    height: 180,
+    width: 256,
+    height: 224,
     parent: 'game-container',
     backgroundColor: '#028af8',
 	pixelArt: true,
