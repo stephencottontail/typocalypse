@@ -7,12 +7,6 @@ import { tickRate } from '../constants';
 export class DockedState extends WeaponState<'docked'>
 {
 	enter (): void {
-		EventBus.emit('log', {
-			content: [
-				[`${this.weapon.key.toUpperCase()} docked`]
-			]
-		});
-
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,
 			newStatus: 'DCK\'D'
@@ -32,6 +26,14 @@ export class DockedState extends WeaponState<'docked'>
 		this.weapon.ammo = this.weapon.maxAmmo;
 
 		if (this.weapon.scene.gridEngine.hasCharacter(this.weapon.key)) {
+			// this is probably the ugliest, most error-prone way to fix
+			// this but it does fix it so...
+			EventBus.emit('log', {
+				content: [
+					[`${this.weapon.key.toUpperCase()} docked`]
+				]
+			});
+
 			this.weapon.scene.gridEngine.removeCharacter(this.weapon.key);
 			this.weapon.sprite.setActive(false).setVisible(false);
 		}
