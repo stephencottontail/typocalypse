@@ -81,7 +81,11 @@ export class DeployedState extends WeaponState<'deployed'>
 		this.weapon.nextTickTime = (Math.floor(this.weapon.deployTime / tickRate) + 2) * tickRate;
 
 		this.weapon.range.forEach((tile) => {
-			this.weapon.affectedTiles.add(`${location.x + tile[0]},${location.y + tile[1]}`);
+			const x = location.x + tile[0];
+			const y = location.y + tile[1];
+			const key = (y << 8) | x;
+
+			this.weapon.affectedTiles.add(key.toString());
 		});
 
 		EventBus.emit('log', {
@@ -155,7 +159,7 @@ export class IdleState extends WeaponState<'idle'>
 
 export class FiringState extends WeaponState<'firing'>
 {
-	enter (target: string | null)
+	enter (target: string[])
 	{
 		this.weapon.ammo--;
 		EventBus.emit('update-ammo-display', { weapon: this.weapon.key, newAmmoTotal: this.weapon.ammo });

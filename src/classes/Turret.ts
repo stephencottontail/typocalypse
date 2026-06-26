@@ -47,30 +47,30 @@ export class Turret extends Weapon
 			cooldown: new CooldownState(this)
 		}
 		this.changeState('docked');
-	}
 
-	acquireTarget (): string[] | undefined
-	{
-		let geId = '';
-		const registryValues = this.scene.enemyManager.getRegistry().values();
-		let step = registryValues.next();
+		this.acquireTarget = (): string[] | undefined => {
+			let geId = '';
+			const registryValues = this.scene.enemyManager.getRegistry().values();
+			let step = registryValues.next();
 
-		while (!step.done) {
-			const position = this.scene.mapSequence[step.value.progress];
+			while (!step.done) {
+				const position = this.scene.mapSequence[step.value.progress];
+				const key = (position.y << 8) | position.x;
 
-			if (this.affectedTiles.has(`${position.x},${position.y}`)) {
-				geId = step.value.id;
-				break;
+				if (this.affectedTiles.has(key.toString())) {
+					geId = step.value.id;
+					break;
+				}
+
+				step = registryValues.next();
 			}
 
-			step = registryValues.next();
-		}
+			if (geId) {
+				return [geId];
+			}
 
-		if (geId) {
-			return [geId];
+			return undefined;
 		}
-
-		return undefined;
 	}
 }
 

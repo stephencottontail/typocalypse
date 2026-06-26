@@ -11,7 +11,7 @@ export type WeaponStateArgs = {
 	docked: [];
 	idle?: [];
 	deployed?: [scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container];
-	firing?: [target: string | null];
+	firing?: [target: string[]];
 	reloading?: [];
 	cooldown?: [];
 }
@@ -52,6 +52,7 @@ export class Weapon
 	affectedTiles: Set<string>;
 	batteryUsage: BatteryUsage;
 	key: string;
+	acquireTarget: () => string[] | undefined;
 	scene: Game;
 	color: number;
 	frame: number;

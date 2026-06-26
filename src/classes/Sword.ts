@@ -46,29 +46,29 @@ export class Sword extends Weapon
 			cooldown: new CooldownState(this)
 		}
 		this.changeState('docked');
-	}
 
-	acquireTarget (): string[] | undefined
-	{
-		let geIds = [];
-		const registryValues = this.scene.enemyManager.getRegistry().values();
-		let step = registryValues.next();
+		this.acquireTarget = (): string[] | undefined => {
+			let geIds = [];
+			const registryValues = this.scene.enemyManager.getRegistry().values();
+			let step = registryValues.next();
 
-		while (!step.done) {
-			const position = this.scene.mapSequence[step.value.progress];
+			while (!step.done) {
+				const position = this.scene.mapSequence[step.value.progress];
+				const key = (position.y << 8) | position.x;
 
-			if (this.affectedTiles.has(`${position.x},${position.y}`)) {
-				geIds.push(step.value.id);
+				if (this.affectedTiles.has(key.toString())) {
+					geIds.push(step.value.id);
+				}
+
+				step = registryValues.next();
 			}
 
-			step = registryValues.next();
-		}
+			if (geIds.length !== 0) {
+				return geIds;
+			}
 
-		if (geIds.length !== 0) {
-			return geIds;
+			return undefined;
 		}
-
-		return undefined;
 	}
 }
 

@@ -19,7 +19,7 @@ class IdleState extends WeaponState<'idle'>
 
 class FiringState extends WeaponState<'firing'>
 {
-	enter (target: string | null)
+	enter (target: string[])
 	{
 		EventBus.emit('damage', { key: 'primary', geId: target });
 
@@ -71,23 +71,24 @@ export class Primary extends Weapon
 		EventBus.on('shot-primary', () => {
 			const target = this.acquireTarget();
 
-			this.changeState('firing', target);
+			if (target !== undefined) {
+				this.changeState('firing', target);
+			}
 		});
 		EventBus.on('reload-primary', () => {
 			this.changeState('reloading');
 		});
-	}
 
-	acquireTarget (): string | null
-	{
-		const enemies = this.scene.enemyManager.getRegistry();
-		const enemy = enemies.values().next();
+		this.acquireTarget = (): string[] | undefined => {
+			const enemies = this.scene.enemyManager.getRegistry();
+			const enemy = enemies.values().next();
 
-		if (enemy !== null && enemy.value !== undefined) {
-			return enemy.value.id;
+			if (enemy !== null && enemy.value !== undefined) {
+				return [enemy.value.id];
+			}
+
+			return undefined;
 		}
-
-		return null;
 	}
 }
 
