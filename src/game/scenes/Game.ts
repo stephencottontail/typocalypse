@@ -47,12 +47,7 @@ export class Game extends Phaser.Scene
 			this.ticksToSpawn--;
 
 			if (this.ticksToSpawn == this.warningTick) {
-				// TODO: need to log based on upcoming group
-				EventBus.emit('log', {
-					content: [
-						['bbbb approaching...']
-					]
-				});
+				this.enemyManager.logIncoming();
 			}
 
 			if (this.ticksToSpawn == 0) {
@@ -153,12 +148,12 @@ export class Game extends Phaser.Scene
 	update (_time: number, delta: number)
 	{
 		const enemies = this.enemyManager.getRegistry();
-		
+
 		if (enemies.size === 0 && this.ticksToSpawn === 0) {
 			console.log('start spawn timer');
 			this.ticksToSpawn = 3;
 		}
-		
+
 		this.tickAccumulator += delta;
 
 		while (this.tickAccumulator >= tickRate) {
