@@ -47,6 +47,7 @@ export class Game extends Phaser.Scene
 			this.ticksToSpawn--;
 
 			if (this.ticksToSpawn == this.warningTick) {
+				// TODO: need to log based on upcoming group
 				EventBus.emit('log', {
 					content: [
 						['bbbb approaching...']

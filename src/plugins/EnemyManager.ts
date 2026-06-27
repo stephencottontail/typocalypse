@@ -3,13 +3,13 @@ import { type WeaponDamageArgs, EventBus } from '../classes';
 import { HEALTH } from '../constants';
 import { Game } from '../game/scenes/Game';
 import { getSpriteByPosition } from '../utils';
+import { type EnemyData, enemyData } from '../data/enemyData';
 
 export type EnemyRecord = {
 	id: string;
 	sprite: Phaser.GameObjects.Sprite;
 	progress: number;
-	health: number;
-}
+} & Omit<EnemyData, 'frame'>; // frame => sprite
 
 export class EnemyManager extends Phaser.Plugins.ScenePlugin
 {
@@ -17,6 +17,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	scene: Phaser.Scene;
 	events: Phaser.Events.EventEmitter;
 	group: Phaser.GameObjects.Group;
+	currentWave: number;
 	MAX_SIZE: number;
 
 	constructor (scene: Game, pluginManager: Phaser.Plugins.PluginManager, pluginKey: string)
@@ -26,6 +27,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this.scene = scene;
 		this._enemyRegistry = new Map();
 		this.MAX_SIZE = 12;
+		this.currentWave = 0;
 	}
 
 	create ()
@@ -42,19 +44,36 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		});
 	}
 
-	spawn (count = 4, position = 0)
+	getEnemyGroup ()
+	{
+		// first three waves are predetermined
+		const enemyWaves = [
+			Array(4).fill(enemyData[0])
+		];
+
+		if (this.currentWave <= 2) {
+			return enemyWaves[this.currentWave];
+		} else {
+			// TODO: select group at random
+			return enemyWaves[this.currentWave];
+		}
+	}
+
+	spawn (position = 0)
 	{
 		const scene = this.scene as Game;
+		const group = this.getEnemyGroup();
+		const count = group.length;
 		
 		if (position < 0) {
 			position = 0;
 		}
 
 		for (let i = count; i > 0; i-- ) {
-			const sprite = this.group.get(0, 0, 'sprites', getSpriteByPosition([6, 2]));
+			const sprite = this.group.get(0, 0, 'sprites', group[i - 1].frame);
 			//const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
 			const geId = ['clyde', 'inky', 'pinky', 'blinky'][i - 1];
-			const health = 4;
+			const health = group[i - 1].health
 			const progress = i - 1 + position;
 
 			this._enemyRegistry.set(geId, {
