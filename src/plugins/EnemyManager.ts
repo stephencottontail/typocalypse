@@ -79,7 +79,6 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			if (nextStep === scene.mapSequence.length) {
 				console.log('reached the base, that\'s a 50 DKP minus');
 				this.removeAll();
-				scene.temp = false;
 
 				return;
 			}

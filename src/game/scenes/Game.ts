@@ -24,7 +24,8 @@ export class Game extends Phaser.Scene
 	primary: Primary;
 	tickAccumulator: number;
 	ticks: number;
-	temp: boolean;
+	ticksToSpawn: number;
+	warningTick: number;
 	mapSequence: Phaser.Types.Math.Vector2Like[];
 
 	constructor ()
@@ -37,22 +38,26 @@ export class Game extends Phaser.Scene
 		this.ticks++;
 		this.mapSequence = returnPathSequence(this.pathData);
 
-		// enemy spawning
-		if (this.ticks === 1) {
-			EventBus.emit('log', {
-				content: [
-					['bbbb approaching...']
-				]
-			});
-		}
-
-		if (this.ticks === 2) {
-			this.enemyManager.spawn();
-		}
-
-		if (this.ticks % 1 === 0 && this.temp) {
+		if (this.ticks % 1 === 0) {
 			this.enemyManager.move();
 		}			
+
+		// enemy spawning
+		if (this.ticksToSpawn !== 0) {
+			this.ticksToSpawn--;
+
+			if (this.ticksToSpawn == this.warningTick) {
+				EventBus.emit('log', {
+					content: [
+						['bbbb approaching...']
+					]
+				});
+			}
+
+			if (this.ticksToSpawn == 0) {
+				this.enemyManager.spawn();
+			}
+		}
 	}
 
 	preload ()
@@ -76,9 +81,10 @@ export class Game extends Phaser.Scene
 
 	create ()
 	{
-		this.temp = true;
 		this.tickAccumulator = 0;
 		this.ticks = 0;
+		this.ticksToSpawn = 0;
+		this.warningTick = 2;
 		this.generator = new WordGenerator(this);
 
 		const choice = Math.floor(Math.random() * Object.values(paths).length);
@@ -145,6 +151,13 @@ export class Game extends Phaser.Scene
 
 	update (_time: number, delta: number)
 	{
+		const enemies = this.enemyManager.getRegistry();
+		
+		if (enemies.size === 0 && this.ticksToSpawn === 0) {
+			console.log('start spawn timer');
+			this.ticksToSpawn = 3;
+		}
+		
 		this.tickAccumulator += delta;
 
 		while (this.tickAccumulator >= tickRate) {
