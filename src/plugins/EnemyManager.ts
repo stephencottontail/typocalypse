@@ -42,16 +42,20 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		});
 	}
 
-	spawn (count = 4)
+	spawn (count = 4, position = 0)
 	{
 		const scene = this.scene as Game;
+		
+		if (position < 0) {
+			position = 0;
+		}
 
 		for (let i = count; i > 0; i-- ) {
 			const sprite = this.group.get(0, 0, 'sprites', getSpriteByPosition([6, 2]));
 			//const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
 			const geId = ['clyde', 'inky', 'pinky', 'blinky'][i - 1];
 			const health = 4;
-			const progress = i - 1;
+			const progress = i - 1 + position;
 
 			this._enemyRegistry.set(geId, {
 				id: geId,
