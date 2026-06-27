@@ -150,7 +150,6 @@ export class Game extends Phaser.Scene
 		const enemies = this.enemyManager.getRegistry();
 
 		if (enemies.size === 0 && this.ticksToSpawn === 0) {
-			console.log('start spawn timer');
 			this.ticksToSpawn = 3;
 		}
 

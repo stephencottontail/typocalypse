@@ -18,7 +18,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	group: Phaser.GameObjects.Group;
 	waveCounter: number;
 	enemyWaves: Array<Array<EnemyData>>;
-	currentWave: Array<EnemyData>;
+	nextWave: Array<EnemyData>;
 	MAX_SIZE: number;
 
 	constructor (scene: Game, pluginManager: Phaser.Plugins.PluginManager, pluginKey: string)
@@ -33,9 +33,9 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this.enemyWaves = [
 			Array(3).fill(enemyData[0]),
 			Array(4).fill(enemyData[0]),
-			Array(5).fill(enemyData[0])
+			[...Array(4).fill(enemyData[0]), enemyData[1]],
 		];
-		this.currentWave = this.enemyWaves[this.waveCounter];
+		this.setNextWave();
 	}
 
 	create ()
@@ -52,46 +52,47 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		});
 	}
 
+	setNextWave()
+	{
+		// first three waves are predetermined, random afterwards
+		const choice = this.waveCounter <= 2 ? this.waveCounter : Math.floor(Math.random() * this.enemyWaves.length);
+
+		this.nextWave = this.enemyWaves[choice];
+	}
+
 	logIncoming ()
 	{
-		const logString: string = this.currentWave.map(data => data.letter).join('');
+		const logString: string = this.nextWave.map(data => data.letter).join('');
 
 		EventBus.emit('log', {
 			content: [[`${logString} approaching...`]]
 		});
 	}
 
-	getEnemyGroup ()
-	{
-		// first three waves are predetermined, random afterwards
-		const choice = this.waveCounter <= 2 ? this.waveCounter : Math.floor(Math.random() * this.enemyWaves.length);
-
-		return this.enemyWaves[choice];
-	}
-
 	spawn (position = 0)
 	{
 		const scene = this.scene as Game;
-		const group = this.getEnemyGroup();
-		const count = group.length;
+		const count = this.nextWave.length;
 		
 		if (position < 0) {
 			position = 0;
 		}
 
 		for (let i = count; i > 0; i-- ) {
-			const sprite = this.group.get(0, 0, 'sprites', group[i - 1].frame);
+			const sprite = this.group.get(0, 0, 'sprites', this.nextWave[i - 1].frame);
 			const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
-			const health = group[i - 1].health
+			const health = this.nextWave[i - 1].health
 			const progress = i - 1 + position;
 
-			sprite.setFrame(group[i - 1].frame);
+			sprite.setFrame(this.nextWave[i - 1].frame);
 			sprite.setTint(HEALTH[Math.min(4, health)]);
+			sprite.setActive(true);
+			sprite.setVisible(true);
 
 			this._enemyRegistry.set(geId, {
 				id: geId,
 				sprite: sprite,
-				letter: group[i - 1].letter,
+				letter: this.nextWave[i - 1].letter,
 				progress: i - 1 + position,
 				health: health
 			});
@@ -105,6 +106,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		}
 
 		this.waveCounter++;
+		this.setNextWave();
 	}
 
 	move ()
@@ -116,6 +118,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 			if (nextStep === scene.mapSequence.length) {
 				console.log('reached the base, that\'s a 50 DKP minus');
+				EventBus.emit('update-battery', 50);
 				this.removeAll();
 
 				return;

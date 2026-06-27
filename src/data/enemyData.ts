@@ -8,5 +8,6 @@ export type EnemyData = {
 
 export const enemyData: Array<EnemyData> = [
 	{ frame: getSpriteByPosition([6, 2]), letter: 'b', health: 4 },
+	{ frame: getSpriteByPosition([4, 2]), letter: 'B', health: 7 },
 ]
 
