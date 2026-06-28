@@ -69,10 +69,10 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		});
 	}
 
-	spawn (position = 0)
+	spawn (wave = this.nextWave, position = 0)
 	{
 		const scene = this.scene as Game;
-		const count = this.nextWave.length;
+		const count = wave.length;
 		
 		if (position < 0) {
 			position = 0;
@@ -81,10 +81,10 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		for (let i = count; i > 0; i-- ) {
 			const sprite = this.group.get(0, 0, 'sprites', this.nextWave[i - 1].frame);
 			const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
-			const health = this.nextWave[i - 1].health
+			const health = wave[i - 1].health
 			const progress = i - 1 + position;
 
-			sprite.setFrame(this.nextWave[i - 1].frame);
+			sprite.setFrame(wave[i - 1].frame);
 			sprite.setTint(HEALTH[Math.min(4, health)]);
 			sprite.setActive(true);
 			sprite.setVisible(true);
@@ -92,7 +92,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			this._enemyRegistry.set(geId, {
 				id: geId,
 				sprite: sprite,
-				letter: this.nextWave[i - 1].letter,
+				letter: wave[i - 1].letter,
 				progress: i - 1 + position,
 				health: health
 			});
