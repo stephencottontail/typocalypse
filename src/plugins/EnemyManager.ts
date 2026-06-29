@@ -34,6 +34,20 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			Array(3).fill(enemyData[0]),
 			Array(4).fill(enemyData[0]),
 			[...Array(4).fill(enemyData[0]), enemyData[1]],
+			Array(3).fill(enemyData[2]),
+			Array(4).fill(enemyData[2]),
+			[...Array(4).fill(enemyData[2]), enemyData[3]],
+			Array(3).fill(enemyData[4]),
+			Array(4).fill(enemyData[4]),
+			[...Array(4).fill(enemyData[4]), enemyData[5]],
+			Array(5).fill(enemyData[6]),
+			[...Array(4).fill(enemyData[6]), enemyData[7]],
+			Array(1).fill(enemyData[8]),
+			Array(3).fill(enemyData[10]),
+			[...Array(2).fill(enemyData[10]), enemyData[11]],
+			[...Array(1).fill(enemyData[9]), ...Array(3).fill(enemyData[0])],
+			[...Array(1).fill(enemyData[9]), ...Array(3).fill(enemyData[0]), ...Array(1).fill(enemyData[1])]
+
 		];
 		this.setNextWave();
 	}
@@ -55,7 +69,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	setNextWave()
 	{
 		// first three waves are predetermined, random afterwards
-		const choice = this.waveCounter <= 2 ? this.waveCounter : Math.floor(Math.random() * this.enemyWaves.length);
+		//const choice = this.waveCounter <= 2 ? this.waveCounter : Math.floor(Math.random() * this.enemyWaves.length);
+		const choice = this.waveCounter;
 
 		this.nextWave = this.enemyWaves[choice];
 	}
