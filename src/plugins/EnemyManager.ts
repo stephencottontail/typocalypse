@@ -85,7 +85,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			const progress = i - 1 + position;
 
 			sprite.setFrame(wave[i - 1].frame);
-			sprite.setTint(HEALTH[Math.min(4, health)]);
+			sprite.setTint(HEALTH[4]);
 			sprite.setActive(true);
 			sprite.setVisible(true);
 
