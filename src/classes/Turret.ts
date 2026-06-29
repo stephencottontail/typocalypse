@@ -50,22 +50,19 @@ export class Turret extends Weapon
 
 		this.acquireTarget = (): string[] | undefined => {
 			let geId = '';
-			const registryValues = this.scene.enemyManager.getRegistry().values();
-			let step = registryValues.next();
+			const enemies = [...this.scene.enemyManager.getRegistry().values()].reverse();
 
-			while (!step.done) {
-				const position = this.scene.mapSequence[step.value.progress];
+			for (let i = 0; i < enemies.length; i++) {
+				const position = this.scene.mapSequence[enemies[i].progress];
 				const key = (position.y << 8) | position.x;
 
 				if (this.affectedTiles.has(key.toString())) {
-					geId = step.value.id;
+					geId = enemies[i].id;
 					break;
 				}
+			};
 
-				step = registryValues.next();
-			}
-
-			if (geId) {
+			if (geId !== '') {
 				return [geId];
 			}
 

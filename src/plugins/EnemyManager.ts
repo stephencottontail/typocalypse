@@ -93,13 +93,13 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			position = 0;
 		}
 
-		for (let i = count; i > 0; i-- ) {
-			const sprite = this.group.get(0, 0, 'sprites', this.nextWave[i - 1].frame);
+		for (let i = 0; i < count; i++) {
+			const sprite = this.group.get(0, 0, 'sprites', this.nextWave[i].frame);
 			const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
-			const health = wave[i - 1].health
-			const progress = i - 1 + position;
+			const health = wave[i].health;
+			const progress = i + position;
 
-			sprite.setFrame(wave[i - 1].frame);
+			sprite.setFrame(wave[i].frame);
 			sprite.setTint(HEALTH[4]);
 			sprite.setActive(true);
 			sprite.setVisible(true);
@@ -107,9 +107,10 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			this._enemyRegistry.set(geId, {
 				id: geId,
 				sprite: sprite,
-				letter: wave[i - 1].letter,
-				progress: i - 1 + position,
-				health: health
+				letter: wave[i].letter,
+				progress: progress,
+				health: health,
+				ability: wave[i].ability
 			});
 
 			scene.gridEngine.addCharacter({
@@ -153,17 +154,20 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		const scene = this.scene as Game;
 		const registry = this.getRegistry();
 
-		console.log(key);
-		console.log('damage', geId);
 		geId.forEach((id) => {
 			const enemy = registry.get(id);
+			console.log(key);
 
 			if (enemy !== undefined) {
 				const newHealth = enemy.health -= 1;
 				scene.cameras.main.shake(115, 0.015);
 
 				if (newHealth <= 0) {
-					this.remove(enemy.id);
+					if (enemy?.ability && enemy.ability.name === 'spawn') {
+						this.spawn(this.makeWave(enemy.ability.data), enemy.progress);
+					}
+
+					this.remove(enemy);
 				} else {
 					registry.set(enemy.id, {
 						...enemy,
@@ -177,22 +181,19 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		});
 	}
 
-	remove (geId: string)
+	remove (enemy: EnemyRecord)
 	{
 		const scene = this.scene as Game;
-		const enemy = this._enemyRegistry.get(geId);
 		
-		if (enemy !== undefined) {
-			this.group.killAndHide(enemy.sprite);
-			scene.gridEngine.removeCharacter(geId);
-			this._enemyRegistry.delete(geId);
-		}
+		this.group.killAndHide(enemy.sprite);
+		scene.gridEngine.removeCharacter(enemy.id);
+		this._enemyRegistry.delete(enemy.id);
 	}
 
 	removeAll ()
 	{
-		this._enemyRegistry.forEach((_v, k) => {
-			this.remove(k);
+		this._enemyRegistry.forEach((v) => {
+			this.remove(v);
 		});
 	}
 

@@ -62,7 +62,7 @@ export class Sniper extends Weapon
 			}
 
 			if (geIds.length !== 0) {
-				return geIds.slice(-1);
+				return geIds.slice(0, 1);
 			}
 
 			return undefined;

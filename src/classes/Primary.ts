@@ -81,10 +81,12 @@ export class Primary extends Weapon
 
 		this.acquireTarget = (): string[] | undefined => {
 			const enemies = this.scene.enemyManager.getRegistry();
-			const enemy = enemies.values().next();
+			let enemy;
 
-			if (enemy !== null && enemy.value !== undefined) {
-				return [enemy.value.id];
+			for (enemy of enemies); // empty loop body loops to the end
+
+			if (enemy !== undefined && enemy[1].id !== undefined) {
+				return [enemy[1].id];
 			}
 
 			return undefined;
