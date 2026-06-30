@@ -55,6 +55,19 @@ export const returnPathSequence = (path: number[][]): Array<Phaser.Types.Math.Ve
 	return [...sequence, { x: endX, y: endY }];
 }
 
+export const returnFlyingSequence = (): Array<Phaser.Types.Math.Vector2Like> => {
+	let sequence = [];
+	const beginX: number = endpoints.begin.x;
+	const beginY: number = endpoints.begin.y;
+	const endX: number = endpoints.end.x;
+
+	for (let i = beginX; i <= endX; i++) {
+		sequence.push({ x: i, y: beginY });
+	}
+
+	return sequence;
+}
+
 export const returnMapData = (path: number[][]): number[][] => {
 	return [
 		[...topBar(40)],

@@ -12,6 +12,7 @@ export class Sword extends Weapon
 		const sprite = scene.add.sprite(TILE_W, TILE_H, 'sprites', frame).setOrigin(0);
 		const targetingRange = scene.add.rectangle(0, 0, TILE_W * 3, TILE_H * 3, color, 0.55).setOrigin(0);
 		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]).setActive(false).setVisible(false);
+		scene.weaponLayer.add(this.sprite);
 
 		this.key = 'sword';
 		this.tickRate = tickRate * 2;

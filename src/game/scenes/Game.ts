@@ -4,7 +4,7 @@ import { Primary, Turret, Sword, Flame, Sniper, EventBus, WordGenerator } from '
 import { W, H, TILE_W, TILE_H, TURRET_COLOR, SWORD_COLOR, FLAME_COLOR, SNIPER_COLOR, towers, tickRate } from '../../constants';
 import paths from '../../data/paths';
 import { EnemyManager, LogManager, TypingManager, UIManager, WeaponManager } from '../../plugins';
-import { getSpriteByPosition, returnMapData, returnPathSequence } from '../../utils';
+import { getSpriteByPosition, returnMapData, returnPathSequence, returnFlyingSequence } from '../../utils';
 
 export class Game extends Phaser.Scene
 {
@@ -27,6 +27,9 @@ export class Game extends Phaser.Scene
 	ticksToSpawn: number;
 	warningTick: number;
 	mapSequence: Phaser.Types.Math.Vector2Like[];
+	flyingSequence: Phaser.Types.Math.Vector2Like[];
+	weaponLayer: Phaser.GameObjects.Layer;
+	enemyLayer: Phaser.GameObjects.Layer;
 
 	constructor ()
 	{
@@ -36,7 +39,6 @@ export class Game extends Phaser.Scene
 	doTick ()
 	{
 		this.ticks++;
-		this.mapSequence = returnPathSequence(this.pathData);
 
 		if (this.ticks % 1 === 0) {
 			this.enemyManager.move();
@@ -110,10 +112,18 @@ export class Game extends Phaser.Scene
 		};
 		this.gridEngine.create(map, gridConfig);
 
+		this.mapSequence = returnPathSequence(this.pathData);
+		this.flyingSequence = returnFlyingSequence();
+
 		this.uiManager.create();
 		this.typingManager.create();
 		this.enemyManager.create();
 		this.logManager.create();
+
+		this.weaponLayer = this.add.layer();
+		this.enemyLayer = this.add.layer();
+		this.weaponLayer.setDepth(10);
+		this.enemyLayer.setDepth(11);
 
 		this.turret = new Turret(this, TURRET_COLOR, getSpriteByPosition([5, 4]))
 		this.sword = new Sword(this, SWORD_COLOR, getSpriteByPosition([5, 3]));

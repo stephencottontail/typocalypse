@@ -66,11 +66,17 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		});
 	}
 
+	makeWave (enemies: Array<number>): Array<EnemyData>
+	{
+		return enemies.map((enemy) => enemyData[enemy]);
+	}
+
 	setNextWave()
 	{
 		// first three waves are predetermined, random afterwards
 		//const choice = this.waveCounter <= 2 ? this.waveCounter : Math.floor(Math.random() * this.enemyWaves.length);
-		const choice = this.waveCounter;
+		//const choice = this.waveCounter;
+		const choice = 13;
 
 		this.nextWave = this.enemyWaves[choice];
 	}
@@ -103,6 +109,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			sprite.setTint(HEALTH[4]);
 			sprite.setActive(true);
 			sprite.setVisible(true);
+			scene.enemyLayer.add(sprite);
 
 			this._enemyRegistry.set(geId, {
 				id: geId,
@@ -130,9 +137,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		const scene = this.scene as Game;
 
 		this._enemyRegistry.forEach((v, k) => {
+			const isFlying = v?.ability !== undefined && v.ability.name === 'flying';
 			const nextStep = v.progress + 1;
+			const sequence = isFlying ? scene.flyingSequence : scene.mapSequence;
 
-			if (nextStep === scene.mapSequence.length) {
+			if (nextStep === sequence.length) {
 				console.log('reached the base, that\'s a 50 DKP minus');
 				EventBus.emit('update-battery', 50);
 				this.removeAll();
@@ -140,7 +149,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 				return;
 			}
 
-			scene.gridEngine.setPosition(k, scene.mapSequence[nextStep]);
+			scene.gridEngine.setPosition(k, sequence[nextStep]);
 			this._enemyRegistry.set(k, {
 				...v,
 				progress: nextStep
@@ -153,12 +162,17 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		const { key, geId } = args;
 		const scene = this.scene as Game;
 		const registry = this.getRegistry();
+		const canHitFlying = ['primary', 'turret', 'sniper'];
 
 		geId.forEach((id) => {
 			const enemy = registry.get(id);
-			console.log(key);
-
+			
 			if (enemy !== undefined) {
+				if (enemy?.ability && enemy.ability.name === 'flying' && ! canHitFlying.includes(key)) {
+					console.log(`weapon ${key} cannot hit flying enemies`);
+					return;
+				}
+
 				const newHealth = enemy.health -= 1;
 				scene.cameras.main.shake(115, 0.015);
 
