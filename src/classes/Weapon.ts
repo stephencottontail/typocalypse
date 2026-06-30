@@ -21,10 +21,12 @@ type StateKey = keyof WeaponStateArgs;
 export abstract class WeaponState<K extends StateKey>
 {
 	protected weapon: Weapon;
+	protected name: string;
 
-	constructor(weapon: Weapon)
+	constructor(weapon: Weapon, name: string)
 	{
 		this.weapon = weapon;
+		this.name = name;
 	}
 
 	abstract enter(...args: Extract<WeaponStateArgs[K], unknown[]>): void;
@@ -87,11 +89,16 @@ export class Weapon
 		(this.currentState.enter as any)(...args);
 	}
 
-	public update(time: number, delta: number)
+	public update (time: number, delta: number)
 	{
 		if (this.currentState.update) {
 			this.currentState.update(time, delta);
 		}
+	}
+
+	public getCurrentState ()
+	{
+		return this.currentState;
 	}
 }
 

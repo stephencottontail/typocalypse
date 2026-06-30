@@ -38,12 +38,12 @@ export class Flame extends Weapon
 		this.affectedTiles = new Set();
 
 		this.states = {
-			docked: new DockedState(this),
-			deployed: new DeployedState(this),
-			idle: new IdleState(this),
-			firing: new FiringState(this),
-			reloading: new ReloadingState(this),
-			cooldown: new CooldownState(this)
+			docked: new DockedState(this, 'docked'),
+			deployed: new DeployedState(this, 'deployed'),
+			idle: new IdleState(this, 'idle',),
+			firing: new FiringState(this, 'firing'),
+			reloading: new ReloadingState(this, 'reloading'),
+			cooldown: new CooldownState(this, 'cooldown')
 		}
 		this.changeState('docked');
 

@@ -57,5 +57,10 @@ export class WeaponManager extends Phaser.Plugins.ScenePlugin
 	{
 		this.weapons = weapons;
 	}
+
+	getWeapon (key: string)
+	{
+		return this.weapons[key];
+	}
 }
 

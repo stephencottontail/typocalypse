@@ -33,19 +33,19 @@ export class Sword extends Weapon
 		this.ammo = SWORD_AMMO;
 		this.maxAmmo = SWORD_AMMO;
 		this.range = [
-			[-1, -1], [0, -1], [-1, +1],
+			[-1, -1], [0, -1], [+1, -1],
 			[-1, +0], [0, 0], [+1, 0],
 			[-1, +1], [0, +1], [+1, +1],
 		];
 		this.affectedTiles = new Set();
 
 		this.states = {
-			docked: new DockedState(this),
-			deployed: new DeployedState(this),
-			idle: new IdleState(this),
-			firing: new FiringState(this),
-			reloading: new ReloadingState(this),
-			cooldown: new CooldownState(this)
+			docked: new DockedState(this, 'docked'),
+			deployed: new DeployedState(this, 'deployed'),
+			idle: new IdleState(this, 'idle',),
+			firing: new FiringState(this, 'firing'),
+			reloading: new ReloadingState(this, 'reloading'),
+			cooldown: new CooldownState(this, 'cooldown')
 		}
 		this.changeState('docked');
 

@@ -60,9 +60,9 @@ export class Primary extends Weapon
 		super(scene);
 
 		this.states = {
-			idle: new IdleState(this),
-			firing: new FiringState(this),
-			reloading: new ReloadingState(this)
+			idle: new IdleState(this, 'idle'),
+			firing: new FiringState(this, 'firing'),
+			reloading: new ReloadingState(this, 'reloading')
 		}
 		this.changeState('idle');
 

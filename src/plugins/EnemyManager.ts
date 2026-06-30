@@ -1,9 +1,9 @@
 import * as Phaser from 'phaser';
-import { type DeployArgs, type WeaponDamageArgs, EventBus } from '../classes';
+import { type DeployArgs, type RecallArgs, type WeaponDamageArgs, EventBus } from '../classes';
 import { HEALTH, towers } from '../constants';
 import { type EnemyData, enemyData } from '../data/enemyData';
 import { Game } from '../game/scenes/Game';
-import { encodePositionToInteger } from '../utils';
+import { encodePositionToInteger, encodeRangeToIntegers } from '../utils';
 
 export type EnemyRecord = {
 	id: string;
@@ -70,8 +70,16 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			const { key, location } = args;
 			const position = towers[location];
 
+			if (this.towerLocations.has(key)) {
+				this.towerLocations.delete(key);
+			}
+
 			this.towerLocations.set(key, encodePositionToInteger(position));
-			console.log(this.towerLocations);
+		});
+		EventBus.on('recall', (args: RecallArgs) => {
+			if (this.towerLocations.has(args.key)) {
+				this.towerLocations.delete(args.key);
+			}
 		});
 	}
 
@@ -88,6 +96,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 		this.nextWave = this.enemyWaves[choice];
 	}
+
 	logIncoming ()
 	{
 		const logString: string = this.nextWave.map(data => data.letter).join('');
@@ -145,8 +154,28 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 		this._enemyRegistry.forEach((v, k) => {
 			const isFlying = v?.ability !== undefined && v.ability.name === 'flying';
+			const isSaboteur = v?.ability !== undefined && v.ability.name === 'sabotage';
 			const nextStep = v.progress + 1;
 			const sequence = isFlying ? scene.flyingSequence : scene.mapSequence;
+
+			if (isSaboteur) {
+				const range = [
+					[-1, -1], [0, -1], [+1, -1],
+					[-1, +0], [0, 0], [+1, 0],
+					[-1, +1], [0, +1], [+1, +1]
+				];
+				const affectedTiles = encodeRangeToIntegers(range, sequence[v.progress]);
+
+				for (const [key, value] of this.towerLocations) {
+					const weapon = scene.weaponManager.getWeapon(key);
+					const state = weapon.getCurrentState().name;
+
+					if (affectedTiles.has(value) && state !== 'sabotaged') {
+						console.log(`sabotaging ${key}`);
+						return;
+					}
+				}
+			}
 
 			if (nextStep === sequence.length) {
 				console.log('reached the base, that\'s a 50 DKP minus');
