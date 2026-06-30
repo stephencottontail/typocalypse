@@ -49,7 +49,7 @@ export class Weapon
 	ammo: number;
 	maxAmmo: number;
 	range: number[][];
-	affectedTiles: Set<string>;
+	affectedTiles: Set<number>;
 	batteryUsage: BatteryUsage;
 	key: string;
 	acquireTarget: () => string[] | undefined;

@@ -3,6 +3,7 @@ import { EventBus } from './EventBus';
 import { WeaponState } from './Weapon';
 import { Game } from '../game/scenes/Game';
 import { tickRate } from '../constants';
+import { encodeRangeToIntegers } from '../utils';
 
 export class DockedState extends WeaponState<'docked'>
 {
@@ -81,14 +82,7 @@ export class DeployedState extends WeaponState<'deployed'>
 
 		this.weapon.deployTime = scene.time.now;
 		this.weapon.nextTickTime = (Math.floor(this.weapon.deployTime / tickRate) + 2) * tickRate;
-
-		this.weapon.range.forEach((tile) => {
-			const x = location.x + tile[0];
-			const y = location.y + tile[1];
-			const key = (y << 8) | x;
-
-			this.weapon.affectedTiles.add(key.toString());
-		});
+		this.weapon.affectedTiles = encodeRangeToIntegers(this.weapon.range, location);
 
 		EventBus.emit('log', {
 			content: [[`${this.weapon.key.toUpperCase()} ready`]]

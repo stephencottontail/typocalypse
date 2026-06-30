@@ -1,8 +1,9 @@
 import * as Phaser from 'phaser';
-import { type WeaponDamageArgs, EventBus } from '../classes';
-import { HEALTH } from '../constants';
-import { Game } from '../game/scenes/Game';
+import { type DeployArgs, type WeaponDamageArgs, EventBus } from '../classes';
+import { HEALTH, towers } from '../constants';
 import { type EnemyData, enemyData } from '../data/enemyData';
+import { Game } from '../game/scenes/Game';
+import { encodePositionToInteger } from '../utils';
 
 export type EnemyRecord = {
 	id: string;
@@ -14,8 +15,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 {
 	_enemyRegistry: Map<string, EnemyRecord>;
 	scene: Phaser.Scene;
-	events: Phaser.Events.EventEmitter;
 	group: Phaser.GameObjects.Group;
+	towerLocations: Map<string, number>;
 	waveCounter: number;
 	enemyWaves: Array<Array<EnemyData>>;
 	nextWave: Array<EnemyData>;
@@ -27,6 +28,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 		this.scene = scene;
 		this._enemyRegistry = new Map();
+		this.towerLocations = new Map();
 		this.MAX_SIZE = 12;
 
 		this.waveCounter = 0;
@@ -64,6 +66,13 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		EventBus.on('damage', (args: WeaponDamageArgs) => {
 			this.assignDamage(args);
 		});
+		EventBus.on('deploy', (args: DeployArgs) => {
+			const { key, location } = args;
+			const position = towers[location];
+
+			this.towerLocations.set(key, encodePositionToInteger(position));
+			console.log(this.towerLocations);
+		});
 	}
 
 	makeWave (enemies: Array<number>): Array<EnemyData>
@@ -75,12 +84,10 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	{
 		// first three waves are predetermined, random afterwards
 		//const choice = this.waveCounter <= 2 ? this.waveCounter : Math.floor(Math.random() * this.enemyWaves.length);
-		//const choice = this.waveCounter;
-		const choice = 13;
+		const choice = 14;
 
 		this.nextWave = this.enemyWaves[choice];
 	}
-
 	logIncoming ()
 	{
 		const logString: string = this.nextWave.map(data => data.letter).join('');

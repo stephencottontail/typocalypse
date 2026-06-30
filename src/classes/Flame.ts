@@ -2,6 +2,7 @@ import { Game } from '../game/scenes/Game';
 import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
 import { TILE_W, TILE_H, FLAME_AMMO, tickRate } from '../constants';
+import { encodePositionToInteger } from '../utils';
 
 export class Flame extends Weapon
 {
@@ -53,9 +54,9 @@ export class Flame extends Weapon
 
 			while (!step.done) {
 				const position = this.scene.mapSequence[step.value.progress];
-				const key = (position.y << 8) | position.x;
+				const key = encodePositionToInteger(position);
 
-				if (this.affectedTiles.has(key.toString())) {
+				if (this.affectedTiles.has(key)) {
 					geIds.push(step.value.id);
 				}
 

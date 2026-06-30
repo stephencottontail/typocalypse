@@ -2,6 +2,7 @@ import { Game } from '../game/scenes/Game';
 import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
 import { TILE_W, TILE_H, TURRET_AMMO, tickRate } from '../constants';
+import { encodePositionToInteger } from '../utils';
 
 export class Turret extends Weapon
 {
@@ -55,9 +56,9 @@ export class Turret extends Weapon
 
 			for (let i = 0; i < enemies.length; i++) {
 				const position = this.scene.mapSequence[enemies[i].progress];
-				const key = (position.y << 8) | position.x;
+				const key = encodePositionToInteger(position);
 
-				if (this.affectedTiles.has(key.toString())) {
+				if (this.affectedTiles.has(key)) {
 					geId = enemies[i].id;
 					break;
 				}
