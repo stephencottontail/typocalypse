@@ -52,6 +52,7 @@ interface EventMap {
 	'recall': (args: RecallArgs) => void;
 	'vent': (args: VentArgs) => void;
 	'sabotage': (args: SabotageArgs) => void;
+	'clear-sabotage': () => void;
 	'damage': (args: WeaponDamageArgs) => void;
 	'load-primary': (args: Record<string, string[]>) => void;
 	'reload-primary': () => void;

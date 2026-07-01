@@ -56,6 +56,13 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 			});
 			this.updateEnemyText(word);
 		});
+
+		EventBus.on('clear-sabotage', () => {
+			EventBus.emit('log', {
+				content: [['Reconnecting...']]
+			});
+			this.enemyText.setText('');
+		});
 	}
 
 	create ()
@@ -138,7 +145,7 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 
 	updateEnemyText (args: string)
 	{
-		this.enemyText.setText(args);
+		this.enemyText.setText(`RECONNECT: [${args}]`);
 	}
 }
 

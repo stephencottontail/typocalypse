@@ -66,9 +66,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 
 			key.forEach((key) => {
 				EventBus.emit('log', {
-					content: [
-						[`${key.toUpperCase()}: Connection closed by remote host`],
-					]
+					content: [[`${key.toUpperCase()}: Connection closed by remote host`]]
 				});
 			});
 
@@ -76,6 +74,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		});
 	}
 
+	// TODO: don't forget to add this to all other plugins
 	destroy ()
 	{
 		super.destroy();
@@ -164,6 +163,11 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 				break;
 
 			default:
+				// is this a sabotage word
+				if (this.validSabotageWord(inputParts)) {
+					this.events.emit('clear-sabotage');
+				}
+
 				// is this a loaded word
 				if (this.validPrimaryWord(inputParts)) {
 					this.counter++;
@@ -183,6 +187,15 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		}
 	}
 
+
+	validSabotageWord (input: string[]): boolean
+	{
+		if (input[0] === this.sabotageWord) {
+			return true;
+		}
+
+		return false;
+	}
 
 	validPrimaryWord (input: string[]): boolean
 	{

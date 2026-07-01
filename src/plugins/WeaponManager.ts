@@ -62,6 +62,14 @@ export class WeaponManager extends Phaser.Plugins.ScenePlugin
 				weapon.changeState('sabotaged');
 			});
 		});
+
+		EventBus.on('clear-sabotage', () => {
+			Object.values(this.weapons).forEach((weapon) => {
+				if (weapon.getCurrentState().name === 'sabotaged') {
+					weapon.changeState('idle');
+				}
+			});
+		});
 	}
 
 	create (weapons: WeaponMap)

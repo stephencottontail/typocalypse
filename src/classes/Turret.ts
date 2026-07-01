@@ -11,15 +11,18 @@ class SabotagedState extends WeaponState<'sabotaged'>
 		const range: Phaser.GameObjects.Graphics = this.weapon.sprite.getAt(0);
 		const sprite: Phaser.GameObjects.Sprite = this.weapon.sprite.getAt(1);
 
-		range.setAlpha(0.4);
+		range.setVisible(false);
 		sprite.setTint(FAIL);
 	}
+	// TODO: don't forget to add the time check like other states
+	// or there will be a lot of ticks all at the same time until
+	// time "catches up"
 	update () {}
 	exit () {
 		const range: Phaser.GameObjects.Graphics = this.weapon.sprite.getAt(0);
 		const sprite: Phaser.GameObjects.Sprite = this.weapon.sprite.getAt(1);
 
-		range.setAlpha(0.55);
+		range.setVisible(true);
 		sprite.clearTint();
 	}
 }
