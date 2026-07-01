@@ -23,6 +23,7 @@ export abstract class WeaponState<K extends StateKey>
 {
 	protected weapon: Weapon;
 	name: string;
+	allowedStates: StateKey[];
 
 	constructor(weapon: Weapon, name: string)
 	{
@@ -79,6 +80,11 @@ export class Weapon
 		const nextState = this.states[name];
 		
 		if (!nextState) {
+			throw new Error(`Unknown state: ${String(name)}`);
+		}
+
+		if (this.currentState && !this.currentState.allowedStates.includes(name)) {
+
 			throw new Error(`Unknown state: ${String(name)}`);
 		}
 

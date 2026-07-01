@@ -8,6 +8,8 @@ class SabotagedState extends WeaponState<'sabotaged'>
 {
 	enter ()
 	{
+		this.allowedStates = ['idle'];
+
 		const range: Phaser.GameObjects.Graphics = this.weapon.sprite.getAt(0);
 		const sprite: Phaser.GameObjects.Sprite = this.weapon.sprite.getAt(1);
 

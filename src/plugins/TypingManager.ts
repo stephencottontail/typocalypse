@@ -132,12 +132,17 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 						key: inputParts[1],
 						location: inputParts[2]
 					};
-					this.events.emit('log', {
-						content: [[`Deploying ${inputParts[1].toUpperCase()}...`]]
-					});
-					this.events.emit('deploy', deployArgs);
-					
-					this.locationMap.set(inputParts[1], inputParts[2]);
+					try {
+						this.events.emit('log', {
+							content: [[`Deploying ${inputParts[1].toUpperCase()}...`]]
+						});
+						this.events.emit('deploy', deployArgs);
+						this.locationMap.set(inputParts[1], inputParts[2]);
+					} catch (e) {
+						this.events.emit('log', {
+							content: [['Deploy failed']]
+						});
+					}
 				}
 
 				this.resetDisplay();
@@ -145,10 +150,16 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 
 			case 'recall':
 				if (this.validRecall(inputParts as WeaponCommand)) {
-					this.events.emit('log', {
-						content: [[`Recalling ${inputParts[1].toUpperCase()}...`]]
-					});
-					this.events.emit('recall', { key: inputParts[1] });
+					try {
+						this.events.emit('log', {
+							content: [[`Recalling ${inputParts[1].toUpperCase()}...`]]
+						});
+						this.events.emit('recall', { key: inputParts[1] });
+					} catch (e) {
+						this.events.emit('log', {
+							content: [['Recall failed']]
+						});
+					}
 				}
 				
 				this.resetDisplay();
@@ -156,7 +167,13 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 
 			case 'vent':
 				if (this.validVent(inputParts as WeaponCommand)) {
-					this.events.emit('vent', { key: inputParts[1] });
+					try {
+						this.events.emit('vent', { key: inputParts[1] });
+					} catch (e) {
+						this.events.emit('log', {
+							content: [['Vent failed']]
+						});
+					}
 				}
 
 				this.resetDisplay();

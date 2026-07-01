@@ -7,7 +7,10 @@ import { encodeRangeToIntegers } from '../utils';
 
 export class DockedState extends WeaponState<'docked'>
 {
-	enter (): void {
+	enter ()
+	{
+		this.allowedStates = ['deployed'];
+
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,
 			newStatus: 'DCK\'D'
@@ -58,13 +61,15 @@ export class DockedState extends WeaponState<'docked'>
 			this.weapon.nextTickTime += this.weapon.tickRate;
 		}
 	}
-	exit (): void { console.log('exiting docked') }
+	exit () {}
 }
 
 export class DeployedState extends WeaponState<'deployed'>
 {
 	enter (scene: Game, location: Phaser.Types.Math.Vector2Like, sprite: Phaser.GameObjects.Container)
 	{
+		this.allowedStates = ['idle'];
+
 		const offsets: Record<string, Record<string, number>> = {
 			'turret': { x: -8, y: 0 },
 			'sword': { x: -8, y: -8 },
@@ -100,6 +105,8 @@ export class IdleState extends WeaponState<'idle'>
 {
 	enter () 
 	{
+		this.allowedStates = ['docked', 'firing', 'reloading', 'cooldown', 'sabotaged'];
+
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,
 			newStatus: 'OUT'
@@ -160,6 +167,8 @@ export class FiringState extends WeaponState<'firing'>
 {
 	enter (target: string[])
 	{
+		this.allowedStates = ['idle', 'reloading', 'sabotaged'];
+
 		this.weapon.ammo--;
 		EventBus.emit('update-ammo-display', { weapon: this.weapon.key, newAmmoTotal: this.weapon.ammo });
 
@@ -177,6 +186,8 @@ export class ReloadingState extends WeaponState<'reloading'>
 {
 	enter ()
 	{
+		this.allowedStates = ['idle', 'sabotaged'];
+
 		EventBus.emit('update-battery', this.weapon.batteryUsage.reload);
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,
@@ -203,6 +214,8 @@ export class CooldownState extends WeaponState<'cooldown'>
 {
 	enter ()
 	{
+		this.allowedStates = ['idle', 'sabotaged'];
+
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,
 			newStatus: 'COOL'
@@ -233,7 +246,8 @@ export class CooldownState extends WeaponState<'cooldown'>
 			this.weapon.nextTickTime += this.weapon.tickRate;
 		}
 	}
-	exit () {
+	exit ()
+	{
 		EventBus.emit('log', {
 			content: [
 				[`${this.weapon.key.toUpperCase()} VENT complete`]
