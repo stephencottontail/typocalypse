@@ -33,15 +33,25 @@ export type VentArgs = {
 	key: 'turret' | 'sword' | 'flame' | 'sniper';
 }
 
+export type SabotageArgs = {
+	key: Array<'turret' | 'sword' | 'flame' | 'sniper'>;
+}
+
+export type SabotageDisplayArgs = {
+	word: string;
+}
+
 interface EventMap {
 	'log': (args: Record<'content', string[][]>) => void;
 	'update-battery': (args: number) => void;
 	'update-weapon-status': (args: WeaponStatusArgs) => void;
 	'update-ammo-display': (args: WeaponAmmoArgs) => void;
 	'update-heat-display': (args: WeaponHeatArgs) => void;
+	'update-sabotage-display': (args: SabotageDisplayArgs) => void;
 	'deploy': (args: DeployArgs) => void;
 	'recall': (args: RecallArgs) => void;
 	'vent': (args: VentArgs) => void;
+	'sabotage': (args: SabotageArgs) => void;
 	'damage': (args: WeaponDamageArgs) => void;
 	'load-primary': (args: Record<string, string[]>) => void;
 	'reload-primary': () => void;

@@ -1,8 +1,28 @@
 import { Game } from '../game/scenes/Game';
-import { Weapon } from './Weapon';
+import { WeaponState, Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TILE_W, TILE_H, SWORD_AMMO, tickRate } from '../constants';
+import { FAIL, TILE_W, TILE_H, SWORD_AMMO, tickRate } from '../constants';
 import { encodePositionToInteger } from '../utils';
+
+class SabotagedState extends WeaponState<'sabotaged'>
+{
+	enter ()
+	{
+		const range: Phaser.GameObjects.Graphics = this.weapon.sprite.getAt(0);
+		const sprite: Phaser.GameObjects.Sprite = this.weapon.sprite.getAt(1);
+
+		range.setAlpha(0.4);
+		sprite.setTint(FAIL);
+	}
+	update () {}
+	exit () {
+		const range: Phaser.GameObjects.Graphics = this.weapon.sprite.getAt(0);
+		const sprite: Phaser.GameObjects.Sprite = this.weapon.sprite.getAt(1);
+
+		range.setAlpha(0.55);
+		sprite.clearTint();
+	}
+}
 
 export class Sword extends Weapon
 {
@@ -45,7 +65,8 @@ export class Sword extends Weapon
 			idle: new IdleState(this, 'idle',),
 			firing: new FiringState(this, 'firing'),
 			reloading: new ReloadingState(this, 'reloading'),
-			cooldown: new CooldownState(this, 'cooldown')
+			cooldown: new CooldownState(this, 'cooldown'),
+			sabotaged: new SabotagedState(this, 'sabotaged')
 		}
 		this.changeState('docked');
 

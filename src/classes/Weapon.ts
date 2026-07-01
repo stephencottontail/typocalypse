@@ -14,6 +14,7 @@ export type WeaponStateArgs = {
 	firing?: [target: string[]];
 	reloading?: [];
 	cooldown?: [];
+	sabotaged?: [];
 }
 
 type StateKey = keyof WeaponStateArgs;
@@ -21,7 +22,7 @@ type StateKey = keyof WeaponStateArgs;
 export abstract class WeaponState<K extends StateKey>
 {
 	protected weapon: Weapon;
-	protected name: string;
+	name: string;
 
 	constructor(weapon: Weapon, name: string)
 	{

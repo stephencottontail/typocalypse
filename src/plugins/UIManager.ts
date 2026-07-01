@@ -9,6 +9,7 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 	htopText: Phaser.GameObjects.BitmapText;
 	statusDisplays: Record<string, Phaser.GameObjects.BitmapText>;
 	echoText: Phaser.GameObjects.BitmapText;
+	enemyText: Phaser.GameObjects.BitmapText;
 	batteryValue: number;
 
 	constructor (scene: Game, pluginManager: Phaser.Plugins.PluginManager, pluginKey: string)
@@ -47,6 +48,14 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 		EventBus.on('reload-primary', () => {
 			this.echoText.setText('PRIMARY: RELOADING');
 		});
+
+		EventBus.on('update-sabotage-display', (args) => {
+			const { word } = args;
+			EventBus.emit('log', {
+				content: [[`Type ${word.toUpperCase()} to reconnect`]]
+			});
+			this.updateEnemyText(word);
+		});
 	}
 
 	create ()
@@ -60,7 +69,8 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 		});
 
 		this.htopText = scene.add.bitmapText(TILE_W, TILE_H * 3, 'five', `BAT: [=======>]    ${this.batteryValue.toString()}\nPWR: [FAIL....]    !!!`).setTintMode(Phaser.TintModes.FILL);
-		this.echoText = scene.add.bitmapText(8, 18 * 8, 'five').setTintMode(Phaser.TintModes.FILL);
+		this.echoText = scene.add.bitmapText(TILE_W, TILE_H * 18, 'five').setTintMode(Phaser.TintModes.FILL);
+		this.enemyText = scene.add.bitmapText(TILE_W, TILE_H * 19, 'five').setTintMode(Phaser.TintModes.FILL);
 
 		this.statusDisplays = {
 			'primary': scene.add.bitmapText(TILE_W, TILE_H * 3 + 24, 'five', `PRIMARY\nAMMO: ${PRIMARY_AMMO}    STAT: READY`).setTintMode(Phaser.TintModes.FILL),
@@ -124,6 +134,11 @@ export class UIManager extends Phaser.Plugins.ScenePlugin
 
 		lines[0] = `${lines[0].slice(0, startingSlice)}${newHeatString}${lines[0].slice(endingSlice)}`;
 		display.setText(lines.join('\n'));
+	}
+
+	updateEnemyText (args: string)
+	{
+		this.enemyText.setText(args);
 	}
 }
 

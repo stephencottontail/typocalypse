@@ -16,6 +16,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 	typedText: string;
 	display: Phaser.GameObjects.BitmapText;
 	primaryWords: string[];
+	sabotageWord: string;
 	counter: number;
 	validWeapons: string[];
 	locationMap: Map<'turret' | 'sword' | 'flame' | 'sniper', string>;
@@ -50,14 +51,28 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		this.display.setTint(0xffffff);
 		this.display.setTintMode(Phaser.TintModes.FILL);
 		this.display.setDepth(10000)
-
 		this.primaryWords = scene.generator.getWords(PRIMARY_AMMO);
+
 		EventBus.emit('load-primary', { words: this.primaryWords });
 		EventBus.on('reload-primary-complete', () => {
 			this.primaryWords = scene.generator.getWords(PRIMARY_AMMO);
 			this.counter = 0;
 
 			EventBus.emit('load-primary', { words: this.primaryWords });
+		});
+		EventBus.on('sabotage', (args) => {
+			const { key } = args;
+			this.sabotageWord = scene.generator.getEnemyWord();
+
+			key.forEach((key) => {
+				EventBus.emit('log', {
+					content: [
+						[`${key.toUpperCase()}: Connection closed by remote host`],
+					]
+				});
+			});
+
+			EventBus.emit('update-sabotage-display', { word: this.sabotageWord });
 		});
 	}
 

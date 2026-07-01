@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import wordList from '../data/t-words.json' with { type: 'json' }
+import qWords from '../data/q-words.json' with { type: 'json' }
 
 export class WordGenerator
 {
@@ -11,9 +12,9 @@ export class WordGenerator
 	constructor (scene: Phaser.Scene)
 	{
 		this.scene = scene;
-		this.shuffled = this.shuffle(wordList);
+		this.shuffled = this.shuffle([...wordList, ...qWords]);
 		this.count = 0;
-		this.totalWords = wordList.length;
+		this.totalWords = this.shuffled.length;
 	}
 
 	shuffle (array: string[])
@@ -37,7 +38,9 @@ export class WordGenerator
 			let index: number = this.count % this.shuffled.length;
 			let word: string = this.shuffled[index];
 
-			words.push(word.toLowerCase());
+			if (word.startsWith('t')) {
+				words.push(word.toLowerCase());
+			}
 			this.count++;
 
 			if (this.count === this.totalWords) {
@@ -46,6 +49,26 @@ export class WordGenerator
 		}
 
 		return words;
+	}
+
+	getEnemyWord (): string
+	{
+		let word = '';
+
+		while (word === '') {
+			let index = this.count % this.shuffled.length;
+
+			if (this.shuffled[index].startsWith('q')) {
+				word = this.shuffled[index];
+			}
+			this.count++;
+
+			if (this.count === this.totalWords) {
+				this.shuffled = this.shuffle(wordList);
+			}
+		}
+		
+		return word;
 	}
 }
 

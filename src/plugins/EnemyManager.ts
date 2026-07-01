@@ -16,7 +16,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	_enemyRegistry: Map<string, EnemyRecord>;
 	scene: Phaser.Scene;
 	group: Phaser.GameObjects.Group;
-	towerLocations: Map<string, number>;
+	towerLocations: Map<'turret' | 'sword' | 'flame' | 'sniper', number>;
 	waveCounter: number;
 	enemyWaves: Array<Array<EnemyData>>;
 	nextWave: Array<EnemyData>;
@@ -165,15 +165,20 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 					[-1, +1], [0, +1], [+1, +1]
 				];
 				const affectedTiles = encodeRangeToIntegers(range, sequence[v.progress]);
+				let affectedWeapons = [];
 
 				for (const [key, value] of this.towerLocations) {
 					const weapon = scene.weaponManager.getWeapon(key);
 					const state = weapon.getCurrentState().name;
 
 					if (affectedTiles.has(value) && state !== 'sabotaged') {
-						console.log(`sabotaging ${key}`);
-						return;
+						affectedWeapons.push(key);
 					}
+				}
+
+				if (affectedWeapons.length !== 0) {
+					EventBus.emit('sabotage', { key: affectedWeapons });
+					return;
 				}
 			}
 

@@ -1,10 +1,11 @@
 import * as Phaser from 'phaser';
-import { type DeployArgs, type VentArgs, type RecallArgs, EventBus } from '../classes/EventBus';
+import { type DeployArgs, type VentArgs, type RecallArgs, type SabotageArgs, EventBus } from '../classes/EventBus';
 import { Weapon } from '../classes';
 import { towers } from '../constants';
 import { Game } from '../game/scenes/Game';
 
-type WeaponMap = Record<'turret' | 'sword' | 'flame' | 'sniper', Weapon>;
+type Weapons = 'turret' | 'sword' | 'flame' | 'sniper';
+type WeaponMap = Record<Weapons, Weapon>;
 
 export class WeaponManager extends Phaser.Plugins.ScenePlugin
 {
@@ -51,6 +52,16 @@ export class WeaponManager extends Phaser.Plugins.ScenePlugin
 
 			weapon.changeState('docked');
 		});
+
+		EventBus.on('sabotage', (input: SabotageArgs) => {
+			const { key } = input;
+
+			key.forEach((key) => {
+				const weapon = this.weapons[key];
+
+				weapon.changeState('sabotaged');
+			});
+		});
 	}
 
 	create (weapons: WeaponMap)
@@ -58,7 +69,7 @@ export class WeaponManager extends Phaser.Plugins.ScenePlugin
 		this.weapons = weapons;
 	}
 
-	getWeapon (key: string)
+	getWeapon (key: Weapons)
 	{
 		return this.weapons[key];
 	}
