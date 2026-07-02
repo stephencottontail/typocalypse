@@ -1,33 +1,8 @@
 import { Game } from '../game/scenes/Game';
-import { WeaponState, Weapon } from './Weapon';
+import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { FAIL, TILE_W, TILE_H, SWORD_AMMO, tickRate } from '../constants';
+import { TILE_W, TILE_H, SWORD_AMMO } from '../constants';
 import { encodePositionToInteger } from '../utils';
-
-class SabotagedState extends WeaponState<'sabotaged'>
-{
-	enter ()
-	{
-		this.allowedStates = ['idle'];
-
-		const range: Phaser.GameObjects.Graphics = this.weapon.sprite.getAt(0);
-		const sprite: Phaser.GameObjects.Sprite = this.weapon.sprite.getAt(1);
-
-		range.setVisible(true);
-		sprite.setTint(FAIL);
-	}
-	// TODO: don't forget to add the time check like other states
-	// or there will be a lot of ticks all at the same time until
-	// time "catches up"
-	update () {}
-	exit () {
-		const range: Phaser.GameObjects.Graphics = this.weapon.sprite.getAt(0);
-		const sprite: Phaser.GameObjects.Sprite = this.weapon.sprite.getAt(1);
-
-		range.setVisible(true);
-		sprite.clearTint();
-	}
-}
 
 export class Sword extends Weapon
 {
@@ -40,8 +15,9 @@ export class Sword extends Weapon
 		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]).setActive(false).setVisible(false);
 		scene.weaponLayer.add(this.sprite);
 
+		this.isSabotaged = false;
 		this.key = 'sword';
-		this.tickRate = tickRate * 2;
+		this.tickRate = 2;
 
 		this.heat = 0;
 		this.heatRate = 18;
@@ -71,7 +47,6 @@ export class Sword extends Weapon
 			firing: new FiringState(this, 'firing'),
 			reloading: new ReloadingState(this, 'reloading'),
 			cooldown: new CooldownState(this, 'cooldown'),
-			sabotaged: new SabotagedState(this, 'sabotaged')
 		}
 		this.changeState('docked');
 

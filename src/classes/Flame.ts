@@ -2,10 +2,10 @@ import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
 import { WeaponState, Weapon } from './Weapon';
 import { DockedState, DeployedState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TILE_W, TILE_H, FLAME_AMMO, tickRate } from '../constants';
+import { TILE_W, TILE_H, FLAME_AMMO } from '../constants';
 import { encodePositionToInteger, encodeRangeToIntegers } from '../utils';
 
-export class IdleState extends WeaponState<'idle'>
+class IdleState extends WeaponState<'idle'>
 {
 	enter () 
 	{
@@ -99,7 +99,7 @@ export class Flame extends Weapon
 
 		this.isSabotaged = false;
 		this.key = 'flame';
-		this.tickRate = tickRate * 2.5;
+		this.tickRate = 3;
 
 		this.heat = 0;
 		this.heatRate = 10;

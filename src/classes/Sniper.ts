@@ -1,8 +1,72 @@
 import { Game } from '../game/scenes/Game';
-import { Weapon } from './Weapon';
-import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
+import { EventBus } from './EventBus';
+import { WeaponState, Weapon } from './Weapon';
+import { DockedState, DeployedState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
 import { TILE_W, TILE_H, SNIPER_AMMO, tickRate } from '../constants';
 import { encodePositionToInteger } from '../utils';
+
+class IdleState extends WeaponState<'idle'>
+{
+	enter () 
+	{
+		this.allowedStates = ['docked', 'firing', 'reloading', 'cooldown'];
+
+		EventBus.emit('update-weapon-status', {
+			weapon: this.weapon.key,
+			newStatus: 'OUT'
+		});
+	}
+	update (time: number)
+	{
+		let heatDisplaySegments: number;
+
+		if (time >= this.weapon.nextTickTime) {
+			let geId = this.weapon.acquireTarget();
+
+			this.weapon.heat += this.weapon.heatRate;
+			heatDisplaySegments = Math.floor(this.weapon.heat / this.weapon.MAX_HEAT * this.weapon.HEAT_DISPLAY_SEGMENTS);
+			EventBus.emit('update-heat-display', { 
+				weapon: this.weapon.key, 
+				heat: heatDisplaySegments
+			});
+
+			if (heatDisplaySegments >= 6) {
+				EventBus.emit('log', {
+					content: [
+						['ALERT:'],
+						[`  ${this.weapon.key.toUpperCase()} heat critical`],
+						[`  VENT ${this.weapon.key.toUpperCase()} soon`]
+					]
+				});
+			} else if (heatDisplaySegments == 4 || heatDisplaySegments == 5) {
+				EventBus.emit('log', {
+					content: [
+						['WARN:'],
+						[`  ${this.weapon.key.toUpperCase()} heat up`]
+					]
+				});
+			}
+
+			if (this.weapon.heat >= this.weapon.MAX_HEAT) {
+				this.weapon.changeState('cooldown');
+			}
+
+			if (geId !== undefined) {
+				this.weapon.changeState('firing', geId);
+			}
+
+			this.weapon.nextTickTime += this.weapon.tickRate * tickRate;
+
+			// NOTE: this adds a tick for firing, not the
+			// other tick-dependent states, which may not
+			// be appropriate
+			if (this.weapon.isSabotaged) {
+				this.weapon.nextTickTime += tickRate;
+			}
+		}
+	}
+	exit () {}
+}
 
 export class Sniper extends Weapon
 {
@@ -15,8 +79,9 @@ export class Sniper extends Weapon
 		this.sprite = scene.add.container(0, 0, [targetingRange, sprite]).setActive(false).setVisible(false);
 		scene.weaponLayer.add(this.sprite);
 
+		this.isSabotaged = false;
 		this.key = 'sniper';
-		this.tickRate = tickRate * 3;
+		this.tickRate = 3;
 
 		this.heat = 0;
 		this.heatRate = 9;

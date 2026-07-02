@@ -1,7 +1,7 @@
 import { Game } from '../game/scenes/Game';
-import { WeaponState, Weapon } from './Weapon';
+import { Weapon } from './Weapon';
 import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TILE_W, TILE_H, TURRET_AMMO, tickRate } from '../constants';
+import { TILE_W, TILE_H, TURRET_AMMO } from '../constants';
 import { encodePositionToInteger } from '../utils';
 
 export class Turret extends Weapon
@@ -17,7 +17,7 @@ export class Turret extends Weapon
 
 		this.isSabotaged = false;
 		this.key = 'turret';
-		this.tickRate = tickRate * 2;
+		this.tickRate = 2;
 
 		this.heat = 0;
 		this.heatRate = 5;

@@ -56,7 +56,7 @@ export class DockedState extends WeaponState<'docked'>
 				EventBus.emit('update-battery', this.weapon.batteryUsage.ventPerTick);
 			}
 
-			this.weapon.nextTickTime += this.weapon.tickRate;
+			this.weapon.nextTickTime += this.weapon.tickRate * tickRate;
 		}
 	}
 	exit () {}
@@ -87,7 +87,7 @@ export class DeployedState extends WeaponState<'deployed'>
 		});
 
 		this.weapon.deployTime = scene.time.now;
-		this.weapon.nextTickTime = (Math.floor(this.weapon.deployTime / tickRate) + 2) * tickRate;
+		this.weapon.nextTickTime = (Math.floor(this.weapon.deployTime / tickRate) + this.weapon.tickRate) * tickRate;
 		this.weapon.location = location;
 		this.weapon.affectedTiles = encodeRangeToIntegers(this.weapon.range, location);
 
@@ -150,7 +150,7 @@ export class IdleState extends WeaponState<'idle'>
 				this.weapon.changeState('firing', geId);
 			}
 
-			this.weapon.nextTickTime += this.weapon.tickRate;
+			this.weapon.nextTickTime += this.weapon.tickRate * tickRate;
 		}
 	}
 	exit () {}
@@ -197,7 +197,7 @@ export class ReloadingState extends WeaponState<'reloading'>
 			this.weapon.changeState('idle');
 			this.weapon.ammo = this.weapon.maxAmmo;
 
-			this.weapon.nextTickTime += this.weapon.tickRate;
+			this.weapon.nextTickTime += this.weapon.tickRate * tickRate;
 		}
 	}
 	exit () {}
@@ -236,7 +236,7 @@ export class CooldownState extends WeaponState<'cooldown'>
 				this.weapon.changeState('idle');
 			}
 
-			this.weapon.nextTickTime += this.weapon.tickRate;
+			this.weapon.nextTickTime += this.weapon.tickRate * tickRate;
 		}
 	}
 	exit ()
