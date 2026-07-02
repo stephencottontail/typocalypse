@@ -45,9 +45,6 @@ export class DockedState extends WeaponState<'docked'>
 	update (time: number)
 	{
 		if (time >= this.weapon.nextTickTime) {
-			// TODO: issue with sword (and other weapons) not updating heat
-			// display while cooling
-			// TODO: heat meter has one too many segments
 			while (this.weapon.heat !== 0) {
 				this.weapon.heat = Math.max(0, this.weapon.heat - this.weapon.cooldownRate);
 				EventBus.emit('update-heat-display', { 
@@ -126,18 +123,7 @@ export class IdleState extends WeaponState<'idle'>
 				heat: heatDisplaySegments
 			});
 
-			if (heatDisplaySegments >= 4 && ! this.weapon.heatDisplayWarning) {
-				EventBus.emit('log', {
-					content: [
-						['WARN:'],
-						[`  ${this.weapon.key.toUpperCase()} heat up`]
-					]
-				});
-
-				this.weapon.heatDisplayWarning = true;
-			}
-
-			if (heatDisplaySegments >= 6 && ! this.weapon.heatDisplayCritical) {
+			if (heatDisplaySegments >= 6) {
 				EventBus.emit('log', {
 					content: [
 						['ALERT:'],
@@ -145,8 +131,13 @@ export class IdleState extends WeaponState<'idle'>
 						[`  VENT ${this.weapon.key.toUpperCase()} soon`]
 					]
 				});
-
-				this.weapon.heatDisplayCritical = true;
+			} else if (heatDisplaySegments >= 4 && heatDisplaySegments < 6) {
+				EventBus.emit('log', {
+					content: [
+						['WARN:'],
+						[`  ${this.weapon.key.toUpperCase()} heat up`]
+					]
+				});
 			}
 
 			if (this.weapon.heat >= this.weapon.MAX_HEAT) {
