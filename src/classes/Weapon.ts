@@ -51,6 +51,7 @@ export class Weapon
 	cooldownRate: number;
 	ammo: number;
 	maxAmmo: number;
+	location: Phaser.Types.Math.Vector2Like;
 	range: number[][];
 	affectedTiles: Set<number>;
 	batteryUsage: BatteryUsage;

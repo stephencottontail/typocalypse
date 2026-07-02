@@ -25,8 +25,6 @@ export class DockedState extends WeaponState<'docked'>
 			newAmmoTotal: this.weapon.maxAmmo || undefined
 		});
 
-		this.weapon.heatDisplayWarning = false;
-		this.weapon.heatDisplayCritical = false;
 		this.weapon.ammo = this.weapon.maxAmmo;
 
 		if (this.weapon.scene.gridEngine.hasCharacter(this.weapon.key)) {
@@ -45,6 +43,9 @@ export class DockedState extends WeaponState<'docked'>
 	update (time: number)
 	{
 		if (time >= this.weapon.nextTickTime) {
+			// TODO: did I intend to completely cool in one tick at
+			// the cost of how much battery it would have taken?
+			// if only I had written a design document 
 			while (this.weapon.heat !== 0) {
 				this.weapon.heat = Math.max(0, this.weapon.heat - this.weapon.cooldownRate);
 				EventBus.emit('update-heat-display', { 
@@ -70,7 +71,7 @@ export class DeployedState extends WeaponState<'deployed'>
 		const offsets: Record<string, Record<string, number>> = {
 			'turret': { x: -8, y: 0 },
 			'sword': { x: -8, y: -8 },
-			'flame': { x: -32, y: 0 },
+			'flame': { x: -16, y: -8 },
 			'sniper': { x: -40, y: 0 }
 		};
 
@@ -87,6 +88,7 @@ export class DeployedState extends WeaponState<'deployed'>
 
 		this.weapon.deployTime = scene.time.now;
 		this.weapon.nextTickTime = (Math.floor(this.weapon.deployTime / tickRate) + 2) * tickRate;
+		this.weapon.location = location;
 		this.weapon.affectedTiles = encodeRangeToIntegers(this.weapon.range, location);
 
 		EventBus.emit('log', {
@@ -131,7 +133,7 @@ export class IdleState extends WeaponState<'idle'>
 						[`  VENT ${this.weapon.key.toUpperCase()} soon`]
 					]
 				});
-			} else if (heatDisplaySegments >= 4 && heatDisplaySegments < 6) {
+			} else if (heatDisplaySegments == 4 || heatDisplaySegments == 5) {
 				EventBus.emit('log', {
 					content: [
 						['WARN:'],
