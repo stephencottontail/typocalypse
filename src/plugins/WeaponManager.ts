@@ -1,7 +1,7 @@
 import * as Phaser from 'phaser';
 import { type DeployArgs, type VentArgs, type RecallArgs, type SabotageArgs, EventBus } from '../classes/EventBus';
 import { Weapon } from '../classes';
-import { towers } from '../constants';
+import { FAIL, towers } from '../constants';
 import { Game } from '../game/scenes/Game';
 
 type Weapons = 'turret' | 'sword' | 'flame' | 'sniper';
@@ -58,16 +58,19 @@ export class WeaponManager extends Phaser.Plugins.ScenePlugin
 
 			key.forEach((key) => {
 				const weapon = this.weapons[key];
+				const sprite: Phaser.GameObjects.Sprite = weapon.sprite.getAt(1);
 
-				weapon.changeState('sabotaged');
+				weapon.isSabotaged = true;
+				sprite.setTint(FAIL);
 			});
 		});
 
 		EventBus.on('clear-sabotage', () => {
 			Object.values(this.weapons).forEach((weapon) => {
-				if (weapon.getCurrentState().name === 'sabotaged') {
-					weapon.changeState('idle');
-				}
+				const sprite: Phaser.GameObjects.Sprite = weapon.sprite.getAt(1);
+
+				weapon.isSabotaged = false;
+				sprite.clearTint();
 			});
 		});
 	}

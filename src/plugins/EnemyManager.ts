@@ -169,9 +169,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 				for (const [key, value] of this.towerLocations) {
 					const weapon = scene.weaponManager.getWeapon(key);
-					const state = weapon.getCurrentState().name;
 
-					if (affectedTiles.has(value) && state !== 'sabotaged') {
+					if (affectedTiles.has(value) && weapon.isSabotaged == false) {
 						affectedWeapons.push(key);
 					}
 				}

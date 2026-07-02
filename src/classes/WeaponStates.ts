@@ -102,7 +102,7 @@ export class IdleState extends WeaponState<'idle'>
 {
 	enter () 
 	{
-		this.allowedStates = ['docked', 'firing', 'reloading', 'cooldown', 'sabotaged'];
+		this.allowedStates = ['docked', 'firing', 'reloading', 'cooldown'];
 
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,
@@ -158,7 +158,7 @@ export class FiringState extends WeaponState<'firing'>
 {
 	enter (target: string[])
 	{
-		this.allowedStates = ['idle', 'reloading', 'sabotaged'];
+		this.allowedStates = ['idle', 'reloading'];
 
 		this.weapon.ammo--;
 		EventBus.emit('update-ammo-display', { weapon: this.weapon.key, newAmmoTotal: this.weapon.ammo });
@@ -177,7 +177,7 @@ export class ReloadingState extends WeaponState<'reloading'>
 {
 	enter ()
 	{
-		this.allowedStates = ['idle', 'sabotaged'];
+		this.allowedStates = ['idle'];
 
 		EventBus.emit('update-battery', this.weapon.batteryUsage.reload);
 		EventBus.emit('update-weapon-status', {
@@ -205,7 +205,7 @@ export class CooldownState extends WeaponState<'cooldown'>
 {
 	enter ()
 	{
-		this.allowedStates = ['idle', 'sabotaged'];
+		this.allowedStates = ['idle'];
 
 		EventBus.emit('update-weapon-status', {
 			weapon: this.weapon.key,

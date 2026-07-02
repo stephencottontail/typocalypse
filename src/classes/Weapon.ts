@@ -14,7 +14,6 @@ export type WeaponStateArgs = {
 	firing?: [target: string[]];
 	reloading?: [];
 	cooldown?: [];
-	sabotaged?: [];
 }
 
 type StateKey = keyof WeaponStateArgs;
@@ -61,6 +60,7 @@ export class Weapon
 	color: number;
 	frame: number;
 	sprite: Phaser.GameObjects.Container;
+	isSabotaged: boolean;
 
 	constructor (scene: Game, color = 0xffffff, frame = 1)
 	{
