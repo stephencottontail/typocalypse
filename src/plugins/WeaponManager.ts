@@ -50,6 +50,10 @@ export class WeaponManager extends Phaser.Plugins.ScenePlugin
 			const { key } = input;
 			const weapon = this.weapons[key];
 
+			if (weapon.isSabotaged === true) {
+				throw new Error(`Sabotaged weapon ${key.toUpperCase()} can't be recalled`);
+			}
+
 			weapon.changeState('docked');
 		});
 

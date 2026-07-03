@@ -52,6 +52,7 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		this.display.setTintMode(Phaser.TintModes.FILL);
 		this.display.setDepth(10000)
 		this.primaryWords = scene.generator.getWords(PRIMARY_AMMO);
+		this.sabotageWord = '';
 
 		EventBus.emit('load-primary', { words: this.primaryWords });
 		EventBus.on('reload-primary-complete', () => {
@@ -62,15 +63,20 @@ export class TypingManager extends Phaser.Plugins.ScenePlugin
 		});
 		EventBus.on('sabotage', (args) => {
 			const { key } = args;
-			this.sabotageWord = scene.generator.getEnemyWord();
+			if (this.sabotageWord === '') {
+				this.sabotageWord = scene.generator.getEnemyWord();
+
+				EventBus.emit('update-sabotage-display', { word: this.sabotageWord });
+			}
 
 			key.forEach((key) => {
 				EventBus.emit('log', {
 					content: [[`${key.toUpperCase()}: Connection closed by remote host`]]
 				});
 			});
-
-			EventBus.emit('update-sabotage-display', { word: this.sabotageWord });
+		});
+		EventBus.on('clear-sabotage', () => {
+			this.sabotageWord = '';
 		});
 	}
 
