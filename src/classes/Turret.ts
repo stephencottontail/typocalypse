@@ -1,8 +1,109 @@
 import { Game } from '../game/scenes/Game';
-import { Weapon } from './Weapon';
-import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TILE_W, TILE_H, TURRET_AMMO } from '../constants';
+import { EventBus } from './EventBus';
+import { WeaponState, Weapon } from './Weapon';
+import { DockedState, DeployedState, FiringState, ReloadingState } from './WeaponStates';
+import { TILE_W, TILE_H, TURRET_AMMO, tickRate } from '../constants';
 import { encodePositionToInteger } from '../utils';
+
+class IdleState extends WeaponState<'idle'>
+{
+	enter () 
+	{
+		this.allowedStates = ['docked', 'firing', 'reloading', 'cooldown'];
+
+		EventBus.emit('update-weapon-status', {
+			weapon: this.weapon.key,
+			newStatus: 'OUT'
+		});
+	}
+	update (time: number)
+	{
+		let heatDisplaySegments: number;
+
+		if (time >= this.weapon.nextTickTime) {
+			let geId = this.weapon.acquireTarget();
+
+			this.weapon.heat += this.weapon.isSabotaged ? this.weapon.heatRate * 2 : this.weapon.heatRate;
+			heatDisplaySegments = Math.floor(this.weapon.heat / this.weapon.MAX_HEAT * this.weapon.HEAT_DISPLAY_SEGMENTS);
+			EventBus.emit('update-heat-display', { 
+				weapon: this.weapon.key, 
+				heat: heatDisplaySegments
+			});
+
+			if (heatDisplaySegments >= 6) {
+				EventBus.emit('log', {
+					content: [
+						['ALERT:'],
+						[`  ${this.weapon.key.toUpperCase()} heat critical`],
+						[`  VENT ${this.weapon.key.toUpperCase()} soon`]
+					]
+				});
+			} else if (heatDisplaySegments == 4 || heatDisplaySegments == 5) {
+				EventBus.emit('log', {
+					content: [
+						['WARN:'],
+						[`  ${this.weapon.key.toUpperCase()} heat up`]
+					]
+				});
+			}
+
+			if (this.weapon.heat >= this.weapon.MAX_HEAT) {
+				this.weapon.changeState('cooldown');
+			}
+
+			if (geId !== undefined) {
+				this.weapon.changeState('firing', geId);
+			}
+
+			this.weapon.nextTickTime += this.weapon.tickRate * tickRate;
+		}
+	}
+	exit () {}
+}
+
+class CooldownState extends WeaponState<'cooldown'>
+{
+	enter ()
+	{
+		this.allowedStates = ['idle'];
+
+		EventBus.emit('update-weapon-status', {
+			weapon: this.weapon.key,
+			newStatus: 'COOL'
+		});
+		EventBus.emit('log', {
+			content: [[`Venting ${this.weapon.key.toUpperCase()}...`]]
+		});
+
+		this.weapon.heatDisplayWarning = false;
+		this.weapon.heatDisplayCritical = false;
+	}
+	update (time: number)
+	{
+		const cooldownRate = this.weapon.isSabotaged ? Math.floor(this.weapon.cooldownRate * 0.75) : this.weapon.cooldownRate;
+
+		if (time >= this.weapon.nextTickTime) {
+			this.weapon.heat = Math.max(0, this.weapon.heat - cooldownRate);
+			EventBus.emit('update-heat-display', { 
+				weapon: this.weapon.key, 
+				heat: Math.floor((this.weapon.heat / this.weapon.MAX_HEAT) * this.weapon.HEAT_DISPLAY_SEGMENTS)
+			});
+
+			EventBus.emit('update-battery', this.weapon.batteryUsage.ventPerTick);
+			if (this.weapon.heat === 0) {
+				this.weapon.changeState('idle');
+			}
+
+			this.weapon.nextTickTime += this.weapon.tickRate * tickRate;
+		}
+	}
+	exit ()
+	{
+		EventBus.emit('log', {
+			content: [[`${this.weapon.key.toUpperCase()} VENT complete`]]
+		});
+	}
+}
 
 export class Turret extends Weapon
 {
@@ -20,8 +121,8 @@ export class Turret extends Weapon
 		this.tickRate = 2;
 
 		this.heat = 0;
-		this.heatRate = 5;
-		this.cooldownRate = 18;
+		this.heatRate = 8;
+		this.cooldownRate = 8;
 		this.heatDisplayWarning = false;
 		this.heatDisplayCritical = false;
 
