@@ -2,7 +2,7 @@ import { Game } from '../game/scenes/Game';
 import { EventBus } from './EventBus';
 import { WeaponState, Weapon } from './Weapon';
 import { DockedState, DeployedState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
-import { TILE_W, TILE_H, FLAME_AMMO } from '../constants';
+import { TILE_W, TILE_H, FLAME_AMMO, tickRate } from '../constants';
 import { encodePositionToInteger, encodeRangeToIntegers } from '../utils';
 
 class IdleState extends WeaponState<'idle'>
@@ -78,7 +78,7 @@ class IdleState extends WeaponState<'idle'>
 				this.weapon.changeState('firing', geId);
 			}
 
-			this.weapon.nextTickTime += this.weapon.tickRate;
+			this.weapon.nextTickTime += this.weapon.tickRate * tickRate;
 		}
 	}
 	exit () {}
