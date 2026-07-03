@@ -8,6 +8,7 @@ type WeaponStatusArgs = {
 export type WeaponDamageArgs = {
 	key: string;
 	geId: string[];
+	damage?: number;
 }
 
 export type WeaponAmmoArgs = {

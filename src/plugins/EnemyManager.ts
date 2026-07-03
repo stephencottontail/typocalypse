@@ -199,10 +199,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 	assignDamage (args: WeaponDamageArgs)
 	{
-		const { key, geId } = args;
+		const { key, geId, damage } = args;
 		const scene = this.scene as Game;
 		const registry = this.getRegistry();
 		const canHitFlying = ['primary', 'turret', 'sniper'];
+		const assignedDamage = damage ?? 1;
 
 		geId.forEach((id) => {
 			const enemy = registry.get(id);
@@ -213,7 +214,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 					return;
 				}
 
-				const newHealth = enemy.health -= 1;
+				const newHealth = enemy.health -= assignedDamage;
 				scene.cameras.main.shake(115, 0.015);
 
 				if (newHealth <= 0) {
@@ -229,7 +230,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 					});
 
 					this.setRegistry(registry);
-					enemy.sprite.setTint(HEALTH[Math.min(4, newHealth)]);
+					enemy.sprite.setTint(Math.ceil(HEALTH[Math.min(4, newHealth)]));
 				}
 			}
 		});

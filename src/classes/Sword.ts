@@ -1,9 +1,32 @@
 import { Game } from '../game/scenes/Game';
-import { Weapon } from './Weapon';
-import { DockedState, DeployedState, IdleState, FiringState, ReloadingState, CooldownState } from './WeaponStates';
+import { EventBus } from './EventBus';
+import { WeaponState, Weapon } from './Weapon';
+import { DockedState, DeployedState, IdleState, ReloadingState, CooldownState } from './WeaponStates';
 import { TILE_W, TILE_H, SWORD_AMMO } from '../constants';
 import { encodePositionToInteger } from '../utils';
 
+class FiringState extends WeaponState<'firing'>
+{
+	enter (target: string[])
+	{
+		this.allowedStates = ['idle', 'reloading'];
+
+		this.weapon.ammo--;
+		EventBus.emit('update-ammo-display', { weapon: this.weapon.key, newAmmoTotal: this.weapon.ammo });
+
+		if (this.weapon.ammo === 0) {
+			this.weapon.changeState('reloading');
+		}
+
+		EventBus.emit('damage', {
+			key: this.weapon.key,
+			geId: target,
+			damage: this.weapon.isSabotaged ? 0.5 : 1
+	   	});
+		this.weapon.changeState('idle');
+	}
+	exit () {}
+}
 export class Sword extends Weapon
 {
 	constructor (scene: Game, color: number, frame: number)
@@ -20,7 +43,7 @@ export class Sword extends Weapon
 		this.tickRate = 2;
 
 		this.heat = 0;
-		this.heatRate = 18;
+		this.heatRate = 9;
 		this.cooldownRate = 11;
 		this.heatDisplayWarning = false;
 		this.heatDisplayCritical = false;
