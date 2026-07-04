@@ -76,6 +76,21 @@ export class Game extends Phaser.Scene
 
 	create ()
 	{
+		for (let j = 0; j < 4; j++) {
+			const bar = this.add.sprite(8, (j + 1) * 8, 'sprites', 4);
+			bar.setDepth(10000).setOrigin(0);
+		}
+		for (let i = 0; i < 15; i++) {
+			if (i == 2 || i == 5 || i == 8 || i == 11 || i == 14) {
+				continue;
+			}
+			const foo = this.add.sprite(8, (i + 7) * 8, 'sprites', 5);
+			foo.setDepth(10000).setOrigin(0);
+		}
+		for (let k = 0; k < 3; k++) {
+			const qux = this.add.sprite(8, (k + 23) * 8, 'sprites', 3);
+			qux.setDepth(10000).setOrigin(0);
+		}
 		this.temp = true;
 		this.tickAccumulator = 0;
 		this.ticks = 0;
