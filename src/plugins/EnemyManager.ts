@@ -11,7 +11,7 @@ export type EnemyRecord = {
 	container: Phaser.GameObjects.Container;
 	progress: number;
 	currentHealth: number;
-} & Omit<EnemyData, 'frame'>; // frame => sprite
+} & Omit<EnemyData, 'frame' | 'color'>; // frame => sprite
 
 export class EnemyManager extends Phaser.Plugins.ScenePlugin
 {
@@ -38,6 +38,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this.MAX_HEALTH = RED;
 
 		this.waveCounter = 0;
+		// TODO: split off by difficulty
 		this.enemyWaves = [
 			Array(3).fill(enemyData[0]),
 			Array(4).fill(enemyData[0]),
@@ -48,14 +49,20 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			Array(3).fill(enemyData[4]),
 			Array(4).fill(enemyData[4]),
 			[...Array(4).fill(enemyData[4]), enemyData[5]],
-			Array(5).fill(enemyData[6]),
+			Array(3).fill(enemyData[6]),
+			Array(4).fill(enemyData[6]),
 			[...Array(4).fill(enemyData[6]), enemyData[7]],
-			Array(1).fill(enemyData[8]),
-			Array(3).fill(enemyData[10]),
-			[...Array(2).fill(enemyData[10]), enemyData[11]],
-			[...Array(1).fill(enemyData[9]), ...Array(3).fill(enemyData[0])],
-			[...Array(1).fill(enemyData[9]), ...Array(3).fill(enemyData[0]), ...Array(1).fill(enemyData[1])]
-
+			Array(5).fill(enemyData[8]),
+			[...Array(4).fill(enemyData[8]), enemyData[9]],
+			Array(1).fill(enemyData[10]),
+			[...Array(1).fill(enemyData[14]), ...Array(3).fill(enemyData[0])],
+			[...Array(1).fill(enemyData[14]), ...Array(3).fill(enemyData[0]), ...Array(1).fill(enemyData[1])],
+			Array(3).fill(enemyData[15]),
+			[...Array(2).fill(enemyData[15]), enemyData[16]],
+			Array(3).fill(enemyData[17]),
+			[...Array(2).fill(enemyData[17]), enemyData[18]],
+			Array(3).fill(enemyData[19]),
+			[...Array(2).fill(enemyData[19]), enemyData[20]]
 		];
 		this.setNextWave();
 	}
@@ -98,7 +105,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	{
 		// first three waves are predetermined, random afterwards
 		//const choice = this.waveCounter <= 2 ? this.waveCounter : Math.floor(Math.random() * this.enemyWaves.length);
-		const choice = 14;
+		//const choice = 14;
+		const choice = this.waveCounter;
 
 		this.nextWave = this.enemyWaves[choice];
 	}
@@ -126,11 +134,12 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			const health = wave[i].health;
 			const progress = i + position;
 			const sprite = this.group.get(0, 0, 'sprites', this.nextWave[i].frame);
-			const maxHealthBar = scene.add.rectangle(4, -2, 8, 2, this.MAX_HEALTH, 0.65).setName('max');
-			const currentHealthBar = scene.add.rectangle(4, -2, 8, 2, this.CURRENT_HEALTH, 0.65).setName('current');
+			const maxHealthBar = scene.add.rectangle(4, -1, 6, 2, this.MAX_HEALTH, 0.65).setName('max');
+			const currentHealthBar = scene.add.rectangle(4, -1, 6, 2, this.CURRENT_HEALTH, 0.65).setName('current');
 			const container = scene.add.container(0, 0, [sprite, maxHealthBar, currentHealthBar]);
 
 			sprite.setFrame(wave[i].frame);
+			sprite.setTint(wave[i].color);
 			sprite.setActive(true);
 			sprite.setVisible(true);
 			sprite.setPosition(+4, +4);
@@ -194,7 +203,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 			if (nextStep === sequence.length) {
 				console.log('reached the base, that\'s a 50 DKP minus');
-				EventBus.emit('update-battery', 50);
+				//EventBus.emit('update-battery', 50);
 				this.removeAll();
 
 				return;
@@ -225,9 +234,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 					return;
 				}
 
+				// TODO: only show health bar when enemy is damaged
+				// screen is a bit too full otherwise
 				const currentHealthBar: Phaser.GameObjects.Rectangle = enemy.container.getByName('current');
 				const newHealth = enemy.currentHealth -= assignedDamage;
-				currentHealthBar.width = (newHealth / enemy.health) * 8;
+				currentHealthBar.width = Math.floor((newHealth / enemy.health) * 6);
 				scene.cameras.main.shake(115, 0.015);
 
 				if (newHealth <= 0) {
