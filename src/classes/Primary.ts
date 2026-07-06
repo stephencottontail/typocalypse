@@ -6,6 +6,8 @@ import { PRIMARY_AMMO, tickRate } from '../constants';
 class IdleState extends WeaponState<'idle'>
 {
 	enter () {
+		this.allowedStates = ['firing', 'reloading'];
+
 		this.weapon.deployTime = this.weapon.scene.time.now;
 		this.weapon.nextTickTime = (Math.floor(this.weapon.deployTime / tickRate) + 2) * tickRate;
 
@@ -21,6 +23,8 @@ class FiringState extends WeaponState<'firing'>
 {
 	enter (target: string[])
 	{
+		this.allowedStates = ['idle'];
+
 		EventBus.emit('damage', { key: 'primary', geId: target });
 
 		this.weapon.changeState('idle');
@@ -31,6 +35,8 @@ class FiringState extends WeaponState<'firing'>
 class ReloadingState extends WeaponState<'reloading'>
 {
 	enter () {
+		this.allowedStates = ['idle'];
+
 		EventBus.emit('update-battery', 8);
 		EventBus.emit('update-weapon-status', {
 			weapon: 'primary',
