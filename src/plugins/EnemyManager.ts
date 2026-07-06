@@ -134,8 +134,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			const health = wave[i].health;
 			const progress = i + position;
 			const sprite = this.group.get(0, 0, 'sprites', this.nextWave[i].frame);
-			const maxHealthBar = scene.add.rectangle(4, -1, 6, 2, this.MAX_HEALTH, 0.65).setName('max');
-			const currentHealthBar = scene.add.rectangle(4, -1, 6, 2, this.CURRENT_HEALTH, 0.65).setName('current');
+			const maxHealthBar = scene.add.rectangle(4, -1, 6, 2, this.MAX_HEALTH).setName('max').setAlpha(0);
+			const currentHealthBar = scene.add.rectangle(4, -1, 6, 2, this.CURRENT_HEALTH).setName('current').setAlpha(0);
 			const container = scene.add.container(0, 0, [sprite, maxHealthBar, currentHealthBar]);
 
 			sprite.setFrame(wave[i].frame);
@@ -234,11 +234,12 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 					return;
 				}
 
-				// TODO: only show health bar when enemy is damaged
-				// screen is a bit too full otherwise
 				const currentHealthBar: Phaser.GameObjects.Rectangle = enemy.container.getByName('current');
+				const maxHealthBar: Phaser.GameObjects.Rectangle = enemy.container.getByName('max');
 				const newHealth = enemy.currentHealth -= assignedDamage;
 				currentHealthBar.width = Math.floor((newHealth / enemy.health) * 6);
+				currentHealthBar.setAlpha(0.85);
+				maxHealthBar.setAlpha(0.85);
 				scene.cameras.main.shake(115, 0.015);
 
 				if (newHealth <= 0) {
