@@ -38,9 +38,9 @@ export class LogManager extends Phaser.Plugins.ScenePlugin
 			this.logText = this.logText.slice(-this.MAX_LOG_LENGTH);
 			this.logText.forEach((content, i) => {
 				if (i !== this.MAX_LOG_LENGTH - 1 && content.length > this.MAX_ENTRY_LENGTH) {
-					this.logs[i].setText(`${content.slice(0, this.MAX_ENTRY_LENGTH)}...`);
+					//this.logs[i].setText(`${content.slice(0, this.MAX_ENTRY_LENGTH)}...`);
 				} else {
-					this.logs[i].setText(content);
+					//this.logs[i].setText(content);
 				}
 			});
 

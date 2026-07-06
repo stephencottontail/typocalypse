@@ -38,8 +38,23 @@ export class Preloader extends Phaser.Scene
 			frameHeight: 8
 		});
 
+		this.load.bitmapFont('5x7', 'fonts/m5x7.png', 'fonts/m5x7-unminify.xml');
 		this.load.image('font', 'fonts/dinofive_font.png');
+		this.load.image('5x7', 'fonts/m5x7.png');
 		this.load.on('complete', () => {
+//			this.cache.bitmapFont.add('5x7', Phaser.GameObjects.RetroFont.Parse(this, {
+//				image: '5x7',
+//				width: 16,
+//				height: 16,
+//				chars: Phaser.GameObjects.RetroFont.TEXT_SET1,
+//				charsPerRow: 8,
+//				'offset.x': 0,
+//				'offset.y': 0,
+//				'spacing.x': 0,
+//				'spacing.y': 0,
+//				lineSpacing: 1
+//			}));
+
 			this.cache.bitmapFont.add('five', Phaser.GameObjects.RetroFont.Parse(this, {
 				image: 'font',
 				width: 5,

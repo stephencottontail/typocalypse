@@ -76,6 +76,9 @@ export class Game extends Phaser.Scene
 
 	create ()
 	{
+		// don't know exactly why, but we need to nudge the text up so it
+		// aligns with the sprites used to build the UI
+		this.add.bitmapText(24, TILE_H - 4, '5x7', 'tilt\ntilt\ntilt').setDepth(100000).setTint(0xbada55).setTintMode(Phaser.TintModes.FILL);
 		for (let j = 0; j < 4; j++) {
 			const bar = this.add.sprite(8, (j + 1) * 8, 'sprites', 4);
 			bar.setDepth(10000).setOrigin(0);
