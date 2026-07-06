@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { type DeployArgs, type RecallArgs, type WeaponDamageArgs, EventBus } from '../classes';
-import { GREEN, RED, HEALTH, towers } from '../constants';
+import { GREEN, RED, towers } from '../constants';
 import { type EnemyData, enemyData } from '../data/enemyData';
 import { Game } from '../game/scenes/Game';
 import { encodePositionToInteger, encodeRangeToIntegers } from '../utils';
@@ -8,7 +8,9 @@ import { encodePositionToInteger, encodeRangeToIntegers } from '../utils';
 export type EnemyRecord = {
 	id: string;
 	sprite: Phaser.GameObjects.Sprite;
+	container: Phaser.GameObjects.Container;
 	progress: number;
+	currentHealth: number;
 } & Omit<EnemyData, 'frame'>; // frame => sprite
 
 export class EnemyManager extends Phaser.Plugins.ScenePlugin
@@ -124,12 +126,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			const health = wave[i].health;
 			const progress = i + position;
 			const sprite = this.group.get(0, 0, 'sprites', this.nextWave[i].frame);
-			const maxHealthBar = scene.add.rectangle(4, -2, 8, 2, this.MAX_HEALTH, 0.65);
-			const currentHealthBar = scene.add.rectangle(4, -2, 8, 2, this.CURRENT_HEALTH, 0.65);
+			const maxHealthBar = scene.add.rectangle(4, -2, 8, 2, this.MAX_HEALTH, 0.65).setName('max');
+			const currentHealthBar = scene.add.rectangle(4, -2, 8, 2, this.CURRENT_HEALTH, 0.65).setName('current');
 			const container = scene.add.container(0, 0, [sprite, maxHealthBar, currentHealthBar]);
 
 			sprite.setFrame(wave[i].frame);
-			sprite.setTint(HEALTH[4]);
 			sprite.setActive(true);
 			sprite.setVisible(true);
 			sprite.setPosition(+4, +4);
@@ -138,9 +139,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			this._enemyRegistry.set(geId, {
 				id: geId,
 				sprite: sprite,
+				container: container,
 				letter: wave[i].letter,
 				progress: progress,
 				health: health,
+				currentHealth: health,
 				ability: wave[i].ability
 			});
 
@@ -222,7 +225,9 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 					return;
 				}
 
-				const newHealth = enemy.health -= assignedDamage;
+				const currentHealthBar: Phaser.GameObjects.Rectangle = enemy.container.getByName('current');
+				const newHealth = enemy.currentHealth -= assignedDamage;
+				currentHealthBar.width = (newHealth / enemy.health) * 8;
 				scene.cameras.main.shake(115, 0.015);
 
 				if (newHealth <= 0) {
@@ -234,11 +239,10 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 				} else {
 					registry.set(enemy.id, {
 						...enemy,
-						health: newHealth
+						currentHealth: newHealth
 					});
 
 					this.setRegistry(registry);
-					enemy.sprite.setTint(Math.ceil(HEALTH[Math.min(4, newHealth)]));
 				}
 			}
 		});
@@ -247,9 +251,10 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	remove (enemy: EnemyRecord)
 	{
 		const scene = this.scene as Game;
-		
-		this.group.killAndHide(enemy.sprite);
+
 		scene.gridEngine.removeCharacter(enemy.id);
+		enemy.container.destroy();
+		this.group.killAndHide(enemy.sprite);
 		this._enemyRegistry.delete(enemy.id);
 	}
 
