@@ -40,6 +40,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this.waveCounter = 0;
 		// TODO: split off by difficulty
 		this.enemyWaves = [
+			Array(4).fill(enemyData[22]),
 			Array(3).fill(enemyData[0]),
 			Array(4).fill(enemyData[0]),
 			[...Array(4).fill(enemyData[0]), enemyData[1]],
@@ -175,8 +176,9 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this._enemyRegistry.forEach((v, k) => {
 			const isFlying = v?.ability !== undefined && v.ability.name === 'flying';
 			const isSaboteur = v?.ability !== undefined && v.ability.name === 'sabotage';
-			const nextStep = v.progress + 1;
 			const sequence = isFlying ? scene.flyingSequence : scene.mapSequence;
+			const increment = v?.ability !== undefined && v.ability.name === 'runner' ? 2 : 1;
+			const nextStep = Math.min(sequence.length, v.progress + increment);
 
 			if (isSaboteur) {
 				const range = [

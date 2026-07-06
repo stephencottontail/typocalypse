@@ -5,6 +5,7 @@ import { getSpriteByPosition } from '../utils';
 //	spawn: [number, number, number]; // or number[] if length doesn't matter
 //	flying: boolean;
 //	shield: boolean;
+//	runner: number;
 //};
 //
 //type Abilities = Partial<AbilityMap>;
@@ -13,6 +14,7 @@ type AbilityData = {
 	spawn: Array<number>;
 	flying: boolean;
 	sabotage: boolean;
+	runner: boolean;
 }
 
 type Ability = {
@@ -51,6 +53,8 @@ export const enemyData: Array<EnemyData> = [
 	{ frame: getSpriteByPosition([7, 0]), letter: 'p', color: ENEMY_COLOR_2, health: 4, ability: { name: 'flying', data: true } }, // 17
 	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_2, health: 6, ability: { name: 'flying', data: true } }, // 18
 	{ frame: getSpriteByPosition([7, 0]), letter: 'p', color: ENEMY_COLOR_3, health: 5, ability: { name: 'flying', data: true } }, // 19
-	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_3, health: 7, ability: { name: 'flying', data: true } } // 20
+	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_3, health: 7, ability: { name: 'flying', data: true } }, // 20
+	{ frame: getSpriteByPosition([6, 10]), letter: 'j', color: ENEMY_COLOR_2, health: 1, ability: { name: 'runner', data: true } }, // 21
+	{ frame: getSpriteByPosition([6, 10]), letter: 'j', color: ENEMY_COLOR_4, health: 3, ability: { name: 'runner', data: true } }, // 22
 ]
 
