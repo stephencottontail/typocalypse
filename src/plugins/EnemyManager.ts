@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import { type DeployArgs, type RecallArgs, type WeaponDamageArgs, EventBus } from '../classes';
-import { HEALTH, towers } from '../constants';
+import { GREEN, RED, HEALTH, towers } from '../constants';
 import { type EnemyData, enemyData } from '../data/enemyData';
 import { Game } from '../game/scenes/Game';
 import { encodePositionToInteger, encodeRangeToIntegers } from '../utils';
@@ -21,6 +21,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	enemyWaves: Array<Array<EnemyData>>;
 	nextWave: Array<EnemyData>;
 	MAX_SIZE: number;
+	CURRENT_HEALTH: number;
+	MAX_HEALTH: number;
 
 	constructor (scene: Game, pluginManager: Phaser.Plugins.PluginManager, pluginKey: string)
 	{
@@ -30,6 +32,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this._enemyRegistry = new Map();
 		this.towerLocations = new Map();
 		this.MAX_SIZE = 12;
+		this.CURRENT_HEALTH = GREEN;
+		this.MAX_HEALTH = RED;
 
 		this.waveCounter = 0;
 		this.enemyWaves = [
@@ -116,16 +120,20 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		}
 
 		for (let i = 0; i < count; i++) {
-			const sprite = this.group.get(0, 0, 'sprites', this.nextWave[i].frame);
 			const geId = `e_${Math.random().toString(36).substring(2, 9)}`;
 			const health = wave[i].health;
 			const progress = i + position;
+			const sprite = this.group.get(0, 0, 'sprites', this.nextWave[i].frame);
+			const maxHealthBar = scene.add.rectangle(4, -2, 8, 2, this.MAX_HEALTH, 0.65);
+			const currentHealthBar = scene.add.rectangle(4, -2, 8, 2, this.CURRENT_HEALTH, 0.65);
+			const container = scene.add.container(0, 0, [sprite, maxHealthBar, currentHealthBar]);
 
 			sprite.setFrame(wave[i].frame);
 			sprite.setTint(HEALTH[4]);
 			sprite.setActive(true);
 			sprite.setVisible(true);
-			scene.enemyLayer.add(sprite);
+			sprite.setPosition(+4, +4);
+			scene.enemyLayer.add(container);
 
 			this._enemyRegistry.set(geId, {
 				id: geId,
@@ -139,7 +147,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			scene.gridEngine.addCharacter({
 				id: geId,
 				labels: ['enemy'],
-				sprite: sprite,
+				container: container,
 				startPosition: scene.mapSequence[progress]
 			});
 		}
