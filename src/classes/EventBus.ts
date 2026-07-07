@@ -1,8 +1,14 @@
 import * as Phaser from 'phaser';
+import { type EnemyData } from '../data/enemyData';
 
 type WeaponStatusArgs = {
 	weapon: string;
 	newStatus: string;
+}
+
+export type SpawnArgs = {
+	wave: Array<EnemyData>;
+	position: number;
 }
 
 export type WeaponDamageArgs = {
@@ -44,6 +50,7 @@ export type SabotageDisplayArgs = {
 
 interface EventMap {
 	'log': (args: Record<'content', string[][]>) => void;
+	'spawn': (args: SpawnArgs) => void;
 	'update-battery': (args: number) => void;
 	'update-weapon-status': (args: WeaponStatusArgs) => void;
 	'update-ammo-display': (args: WeaponAmmoArgs) => void;

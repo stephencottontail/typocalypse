@@ -1,28 +1,18 @@
 import * as Phaser from 'phaser';
-import { type DeployArgs, type RecallArgs, type WeaponDamageArgs, EventBus } from '../classes';
+import { type SpawnArgs, type DeployArgs, type RecallArgs, type WeaponDamageArgs, EnemySpawner, EventBus } from '../classes';
 import { GREEN, RED, towers } from '../constants';
-import { type EnemyData, enemyData } from '../data/enemyData';
+import { type EnemyData, type EnemyRecord, enemyData } from '../data/enemyData';
 import { Game } from '../game/scenes/Game';
 import { encodePositionToInteger, encodeRangeToIntegers } from '../utils';
-
-export type EnemyRecord = {
-	id: string;
-	sprite: Phaser.GameObjects.Sprite;
-	container: Phaser.GameObjects.Container;
-	progress: number;
-	currentHealth: number;
-} & Omit<EnemyData, 'frame' | 'color'>; // frame => sprite
 
 export class EnemyManager extends Phaser.Plugins.ScenePlugin
 {
 	_enemyRegistry: Map<string, EnemyRecord>;
-	scene: Phaser.Scene;
+	scene: Game;
 	group: Phaser.GameObjects.Group;
+	enemySpawner: EnemySpawner;
 	towerLocations: Map<'turret' | 'sword' | 'flame' | 'sniper', number>;
-	waveCounter: number;
-	enemyWaves: Array<Array<EnemyData>>;
 	nextWave: Array<EnemyData>;
-	MAX_SIZE: number;
 	CURRENT_HEALTH: number;
 	MAX_HEALTH: number;
 
@@ -33,48 +23,17 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this.scene = scene;
 		this._enemyRegistry = new Map();
 		this.towerLocations = new Map();
-		this.MAX_SIZE = 12;
 		this.CURRENT_HEALTH = GREEN;
 		this.MAX_HEALTH = RED;
 
-		this.waveCounter = 0;
-		// TODO: split off by difficulty
-		this.enemyWaves = [
-			Array(4).fill(enemyData[22]),
-			Array(3).fill(enemyData[0]),
-			Array(4).fill(enemyData[0]),
-			[...Array(4).fill(enemyData[0]), enemyData[1]],
-			Array(3).fill(enemyData[2]),
-			Array(4).fill(enemyData[2]),
-			[...Array(4).fill(enemyData[2]), enemyData[3]],
-			Array(3).fill(enemyData[4]),
-			Array(4).fill(enemyData[4]),
-			[...Array(4).fill(enemyData[4]), enemyData[5]],
-			Array(3).fill(enemyData[6]),
-			Array(4).fill(enemyData[6]),
-			[...Array(4).fill(enemyData[6]), enemyData[7]],
-			Array(5).fill(enemyData[8]),
-			[...Array(4).fill(enemyData[8]), enemyData[9]],
-			Array(1).fill(enemyData[10]),
-			[...Array(1).fill(enemyData[14]), ...Array(3).fill(enemyData[0])],
-			[...Array(1).fill(enemyData[14]), ...Array(3).fill(enemyData[0]), ...Array(1).fill(enemyData[1])],
-			Array(3).fill(enemyData[15]),
-			[...Array(2).fill(enemyData[15]), enemyData[16]],
-			Array(3).fill(enemyData[17]),
-			[...Array(2).fill(enemyData[17]), enemyData[18]],
-			Array(3).fill(enemyData[19]),
-			[...Array(2).fill(enemyData[19]), enemyData[20]]
-		];
+		this.enemySpawner = this.scene.enemySpawner;
 		this.setNextWave();
 	}
 
 	create ()
 	{
-		const scene = this.scene as Game;
-
-		this.group = scene.add.group({
-			classType: Phaser.GameObjects.Sprite,
-			maxSize: this.MAX_SIZE
+		this.group = this.scene.add.group({
+			classType: Phaser.GameObjects.Sprite
 		});
 
 		EventBus.on('damage', (args: WeaponDamageArgs) => {
@@ -95,6 +54,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 				this.towerLocations.delete(args.key);
 			}
 		});
+		EventBus.on('spawn', (args: SpawnArgs) => {
+			const { wave, position } = args;
+
+			this.spawn(wave, position);
+		});
 	}
 
 	makeWave (enemies: Array<number>): Array<EnemyData>
@@ -104,12 +68,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 	setNextWave()
 	{
-		// first three waves are predetermined, random afterwards
-		//const choice = this.waveCounter <= 2 ? this.waveCounter : Math.floor(Math.random() * this.enemyWaves.length);
-		//const choice = 14;
-		const choice = this.waveCounter;
-
-		this.nextWave = this.enemyWaves[choice];
+		this.nextWave = this.enemySpawner.getNextWave();
 	}
 
 	logIncoming ()
@@ -164,9 +123,6 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 				startPosition: scene.mapSequence[progress]
 			});
 		}
-
-		this.waveCounter++;
-		this.setNextWave();
 	}
 
 	move ()

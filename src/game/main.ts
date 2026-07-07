@@ -5,7 +5,7 @@ import { GameOver } from './scenes/GameOver';
 import { Game as MainGame } from './scenes/Game';
 import { MainMenu } from './scenes/MainMenu';
 import { Preloader } from './scenes/Preloader';
-import { EnemyManager, TypingManager } from '../plugins';
+import { TypingManager } from '../plugins';
 
 //  Find out more information about the Game Config at:
 //  https://docs.phaser.io/api-documentation/typedef/types-core#gameconfig
@@ -18,11 +18,6 @@ const config: Phaser.Types.Core.GameConfig = {
 	pixelArt: true,
 	plugins: {
 		scene: [
-			{
-				key: 'enemyManager',
-				plugin: EnemyManager,
-				mapping: 'enemyManager'
-			},
 			{
 				key: 'typingManager',
 				plugin: TypingManager,

@@ -1,3 +1,4 @@
+import * as Phaser from 'phaser';
 import { ENEMY_COLOR_1, ENEMY_COLOR_2, ENEMY_COLOR_3, ENEMY_COLOR_4 } from '../constants';
 import { getSpriteByPosition } from '../utils';
 
@@ -31,6 +32,14 @@ export type EnemyData = {
 	color: number;
 	ability?: Ability;
 }
+
+export type EnemyRecord = {
+	id: string;
+	sprite: Phaser.GameObjects.Sprite;
+	container: Phaser.GameObjects.Container;
+	progress: number;
+	currentHealth: number;
+} & Omit<EnemyData, 'frame' | 'color'>; // frame => sprite
 
 export const enemyData: Array<EnemyData> = [
 	{ frame: getSpriteByPosition([6, 2]), letter: 'b', color: ENEMY_COLOR_1, health: 3 }, // 0

@@ -1,3 +1,4 @@
+export * from './EnemySpawner';
 export * from './EnemyManager';
 export * from './LogManager';
 export * from './TypingManager';

@@ -3,13 +3,14 @@ import { GridEngine, GridEngineConfig } from 'grid-engine';
 import { Primary, Turret, Sword, Flame, Sniper, EventBus, WordGenerator } from '../../classes';
 import { W, H, TILE_W, TILE_H, TURRET_COLOR, SWORD_COLOR, FLAME_COLOR, SNIPER_COLOR, towers, tickRate } from '../../constants';
 import paths from '../../data/paths';
-import { EnemyManager, LogManager, TypingManager, UIManager, WeaponManager } from '../../plugins';
+import { EnemySpawner, EnemyManager, LogManager, TypingManager, UIManager, WeaponManager } from '../../plugins';
 import { getSpriteByPosition, returnMapData, returnPathSequence, returnFlyingSequence } from '../../utils';
 
 export class Game extends Phaser.Scene
 {
 	private typingManager: TypingManager;
 	enemyManager: EnemyManager;
+	enemySpawner: EnemySpawner;
 	logManager: LogManager;
 	uiManager: UIManager;
 	weaponManager: WeaponManager;
@@ -53,13 +54,23 @@ export class Game extends Phaser.Scene
 			}
 
 			if (this.ticksToSpawn == 0) {
-				this.enemyManager.spawn();
+				this.enemyManager.enemySpawner.spawn();
 			}
 		}
 	}
 
 	preload ()
 	{
+		this.load.scenePlugin({
+			key: 'enemySpawner',
+			url: EnemySpawner,
+			sceneKey: 'enemySpawner'
+		});
+		this.load.scenePlugin({
+			key: 'enemyManager',
+			url: EnemyManager,
+			sceneKey: 'enemyManager'
+		}),
 		this.load.scenePlugin({
 			key: 'uiManager', 
 			url: UIManager,
@@ -117,6 +128,7 @@ export class Game extends Phaser.Scene
 
 		this.uiManager.create();
 		this.typingManager.create();
+		this.enemySpawner.create();
 		this.enemyManager.create();
 		this.logManager.create();
 
