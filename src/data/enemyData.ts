@@ -52,7 +52,7 @@ export const enemyData: Array<EnemyData> = [
 	{ frame: getSpriteByPosition([6, 2]), letter: 'b', color: ENEMY_COLOR_3, health: 5 },
 	{ frame: getSpriteByPosition([6, 2]), letter: 'b', color: ENEMY_COLOR_4, health: 6 },
 	// LEADERS = 4
-	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_2, health: 5 },
+	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_1, health: 5 },
 	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_2, health: 5 },
 	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_3, health: 6 },
 	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_4, health: 7 },

@@ -1,8 +1,9 @@
 import * as Phaser from 'phaser';
-import { type SpawnArgs, type DeployArgs, type RecallArgs, type WeaponDamageArgs, EnemySpawner, EventBus } from '../classes';
+import { type SpawnArgs, type DeployArgs, type RecallArgs, type WeaponDamageArgs, EventBus } from '../classes';
 import { GREEN, RED, towers } from '../constants';
 import { type EnemyData, type EnemyRecord, enemyData } from '../data/enemyData';
 import { Game } from '../game/scenes/Game';
+import { EnemySpawner } from '../plugins';
 import { encodePositionToInteger, encodeRangeToIntegers } from '../utils';
 
 export class EnemyManager extends Phaser.Plugins.ScenePlugin
@@ -27,7 +28,6 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		this.MAX_HEALTH = RED;
 
 		this.enemySpawner = this.scene.enemySpawner;
-		this.setNextWave();
 	}
 
 	create ()
@@ -57,6 +57,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		EventBus.on('spawn', (args: SpawnArgs) => {
 			const { wave, position } = args;
 
+			this.nextWave = wave;
 			this.spawn(wave, position);
 		});
 	}
@@ -66,18 +67,14 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		return enemies.map((enemy) => enemyData[enemy]);
 	}
 
-	setNextWave()
-	{
-		this.nextWave = this.enemySpawner.getNextWave();
-	}
-
 	logIncoming ()
 	{
-		const logString: string = this.nextWave.map(data => data.letter).join('');
-
-		EventBus.emit('log', {
-			content: [[`${logString} approaching...`]]
-		});
+		// TODO: `this` doesn't know the wave until `Game` calls `spawn()`
+//		const logString: string = this.nextWave.map(data => data.letter).join('');
+//
+//		EventBus.emit('log', {
+//			content: [[`${logString} approaching...`]]
+//		});
 	}
 
 	spawn (wave = this.nextWave, position = 0)

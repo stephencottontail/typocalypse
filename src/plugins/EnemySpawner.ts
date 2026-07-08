@@ -8,8 +8,15 @@ export class EnemySpawner extends Phaser.Plugins.ScenePlugin
 	waveCounter: number;
 	enemyWaves: Array<Array<EnemyData>>;
 	nextWave: Array<EnemyData>;
-	canSpawnSabotager: boolean;
+	canSpawnSaboteur: boolean;
 	canSpawnMover: boolean;
+	GRUNT: number;
+	LEADER: number;
+	SPAWNER: number;
+	SABOTEUR: number;
+	FLYER: number;
+	FLYING_LEADER: number;
+	RUNNER: number;
 
 	constructor (scene: Game, pluginManager: Phaser.Plugins.PluginManager, pluginKey: string)
 	{
@@ -17,61 +24,143 @@ export class EnemySpawner extends Phaser.Plugins.ScenePlugin
 
 		this.scene = scene;
 		this.waveCounter = 0;
-		this.canSpawnSabotager = false;
+		this.canSpawnSaboteur = false;
 		this.canSpawnMover = false;
-		this.enemyWaves = [
-			Array(4).fill(enemyData[22]),
-			Array(3).fill(enemyData[2]),
-			Array(4).fill(enemyData[2]),
-			[...Array(4).fill(enemyData[2]), enemyData[3]],
-			Array(3).fill(enemyData[4]),
-			Array(4).fill(enemyData[4]),
-			[...Array(4).fill(enemyData[4]), enemyData[5]],
-			Array(3).fill(enemyData[6]),
-			Array(4).fill(enemyData[6]),
-			[...Array(4).fill(enemyData[6]), enemyData[7]],
-			Array(5).fill(enemyData[8]),
-			[...Array(4).fill(enemyData[8]), enemyData[9]],
-			Array(1).fill(enemyData[10]),
-			[...Array(1).fill(enemyData[14]), ...Array(3).fill(enemyData[0]), ...Array(1).fill(enemyData[1])],
-			Array(3).fill(enemyData[15]),
-			[...Array(2).fill(enemyData[15]), enemyData[16]],
-			Array(3).fill(enemyData[17]),
-			[...Array(2).fill(enemyData[17]), enemyData[18]],
-			Array(3).fill(enemyData[19]),
-			[...Array(2).fill(enemyData[19]), enemyData[20]]
-		];
-	}
-
-	create ()
-	{
+		this.GRUNT = 0;
+		this.LEADER = 4;
+		this.SPAWNER = 8;
+		this.SABOTEUR = 20;
+		this.FLYER = 24;
+		this.FLYING_LEADER = 28;
+		this.RUNNER = 32;
 	}
 
 	getNextWave ()
 	{
+		// enemy groups
+		const grunts = [
+			[this.GRUNT, this.GRUNT],
+			[this.GRUNT, this.GRUNT, this.GRUNT]
+		];
+		const gruntLeaders = [
+			[this.GRUNT, this.GRUNT],
+			[this.GRUNT, this.LEADER],
+			[this.LEADER],
+			[this.LEADER, this.LEADER]
+		];
+		const spawners = [
+			[this.SPAWNER, this.SPAWNER + 4],
+			[this.SPAWNER, this.SPAWNER, this.SPAWNER + 4]
+		];
+		const saboteur = [
+			[this.SABOTEUR]
+		];
+		const flyers = [
+			[this.FLYER, this.FLYER]
+		];
+		const flyingLeaders = [
+			[this.FLYER, this.FLYING_LEADER],
+			[this.FLYING_LEADER]
+		];
+		const runners = [
+			[this.RUNNER, this.RUNNER, this.RUNNER, this.RUNNER, this.RUNNER]
+		];
+		const initialWaves = [
+			Array(3).fill(this.GRUNT),
+			Array(4).fill(this.GRUNT),
+			[...Array(4).fill(this.GRUNT), ...Array(1).fill(this.LEADER)],
+			[...Array(1).fill(this.SABOTEUR), ...Array(3).fill(this.GRUNT)],
+			[...Array(5).fill(this.RUNNER)]
+		];
+		const specialWaves = [
+			[this.SPAWNER + 8],
+			[this.SPAWNER + 8]
+		];
+
 		// give a chance to adjust enemy tier by 1
 		const baseTier = Math.floor(this.waveCounter / 12);
-		let tierAdjustment = 0;
+		let baseAdjustmentChance = 0.40;
 		let cheater = 0.03;
+		let tierAdjustment = 0;
 
-		if (this.waveCounter > 3) {
-		   	if (Math.random() < Math.max(0.70, 0.40 + cheater)) {
+		if (this.waveCounter > 5) {
+		   	if (Math.random() < Math.max(0.70, baseAdjustmentChance)) {
 				tierAdjustment = 1;
-				cheater = 0.03;
+				baseAdjustmentChance = 0.40;
 			} else {
-				cheater += 0.03;
+				baseAdjustmentChance += cheater;
 			}
 		}
 
-		// predetermine first four waves
-		const initialWaves = [
-			Array(3).fill(0),
-			Array(4).fill(0),
-			[...Array(4).fill(0), ...Array(1).fill(1)],
-			[...Array(1).fill(14), ...Array(3).fill(0)],
-		];
+		// first five waves are predetermined (and are exempt from tier adjusting)
+		if (this.waveCounter <= 4) {
+			this.waveCounter++;
+			return initialWaves[this.waveCounter - 1].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
+		}
 
-		return initialWaves[this.waveCounter].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
+		if (this.waveCounter % 12 === 0) {
+			const choice = Math.max(4, Math.floor(this.waveCounter / 12));
+
+			this.waveCounter++;
+			return specialWaves[choice].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
+		}
+
+		if (this.waveCounter % 2 === 0) {
+			if (this.canSpawnSaboteur === false) {
+				this.canSpawnSaboteur = true;
+			} else {
+				if (Math.random() < 0.45) {
+					this.waveCounter++;
+					return [
+						...saboteur[0],
+						...grunts[0],
+						...gruntLeaders[Math.floor(Math.random() * gruntLeaders.length)]
+					].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
+
+					this.canSpawnSaboteur = false;
+				}
+			}
+		}
+
+		if (this.waveCounter % 2 !== 0) {
+			if (this.canSpawnMover === false) {
+				this.canSpawnMover = true;
+			} else {
+				const choice = Math.random();
+
+				if (choice < 0.30) {
+					this.waveCounter++;
+					this.canSpawnMover = false;
+
+					return [
+						...runners[0]
+					].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
+				}
+
+				if (choice < 0.60) {
+					this.waveCounter++;
+					this.canSpawnMover = false;
+
+					return [
+						...flyers[0],
+						...flyingLeaders[Math.floor(Math.random() * flyingLeaders.length)]
+					].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
+				}
+			}
+		}
+
+		// fallthrough if nothing else matches
+		this.waveCounter++;
+		if (Math.random() < 0.35) {
+			return [
+				...spawners[Math.floor(Math.random() * spawners.length)]
+			];
+		} else {
+			return [
+				...grunts[Math.floor(Math.random() * grunts.length)],
+				...gruntLeaders[Math.floor(Math.random() * gruntLeaders.length)]
+			]
+		}
 	}
 
 	spawn ()

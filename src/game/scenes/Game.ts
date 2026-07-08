@@ -54,7 +54,7 @@ export class Game extends Phaser.Scene
 			}
 
 			if (this.ticksToSpawn == 0) {
-				this.enemyManager.enemySpawner.spawn();
+				this.enemySpawner.spawn();
 			}
 		}
 	}
@@ -128,7 +128,6 @@ export class Game extends Phaser.Scene
 
 		this.uiManager.create();
 		this.typingManager.create();
-		this.enemySpawner.create();
 		this.enemyManager.create();
 		this.logManager.create();
 
