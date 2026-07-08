@@ -188,13 +188,14 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 				scene.cameras.main.shake(115, 0.015);
 
 				if (newHealth <= 0) {
-					if (enemy?.ability && enemy.ability.name === 'spawn') {
-						// TODO: default to spawning behind the current position,
-						// pushing enemies backwards
-						this.spawn(this.makeWave(enemy.ability.data), enemy.progress);
-					}
-
 					this.remove(enemy);
+
+					if (enemy?.ability && enemy.ability.name === 'spawn') {
+						const currentCount = this.getEnemyCount();
+						const repositionAmount = Math.min(enemy.ability.data.length, enemy.progress - currentCount);
+						this.reposition(repositionAmount, this.scene.mapSequence);
+						this.spawn(this.makeWave(enemy.ability.data), enemy.progress - repositionAmount);
+					}
 				} else {
 					registry.set(enemy.id, {
 						...enemy,
@@ -204,6 +205,19 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 					this.setRegistry(registry);
 				}
 			}
+		});
+	}
+
+	reposition (delta: number, sequence: Array<Phaser.Types.Math.Vector2Like>)
+	{
+		this._enemyRegistry.forEach((v, k) => {
+			const newPosition = v.progress - delta;
+
+			this.scene.gridEngine.setPosition(k, sequence[newPosition]);
+			this._enemyRegistry.set(k, {
+				...v,
+				progress: newPosition
+			});
 		});
 	}
 
@@ -232,6 +246,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	setRegistry (registry: Map<string, EnemyRecord>)
 	{
 		this._enemyRegistry = registry;
+	}
+
+	getEnemyCount ()
+	{
+		return this._enemyRegistry.size;
 	}
 }
 
