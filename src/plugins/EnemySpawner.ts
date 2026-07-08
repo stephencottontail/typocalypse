@@ -6,7 +6,6 @@ import { Game } from '../game/scenes/Game';
 export class EnemySpawner extends Phaser.Plugins.ScenePlugin
 {
 	waveCounter: number;
-	enemyWaves: Array<Array<EnemyData>>;
 	nextWave: Array<EnemyData>;
 	canSpawnSaboteur: boolean;
 	canSpawnMover: boolean;
@@ -24,8 +23,6 @@ export class EnemySpawner extends Phaser.Plugins.ScenePlugin
 
 		this.scene = scene;
 		this.waveCounter = 0;
-		this.canSpawnSaboteur = false;
-		this.canSpawnMover = false;
 		this.GRUNT = 0;
 		this.LEADER = 4;
 		this.SPAWNER = 8;
@@ -33,9 +30,12 @@ export class EnemySpawner extends Phaser.Plugins.ScenePlugin
 		this.FLYER = 24;
 		this.FLYING_LEADER = 28;
 		this.RUNNER = 32;
+		this.canSpawnSaboteur = false;
+		this.canSpawnMover = false;
+		this.nextWave = this.getNextWave();
 	}
 
-	getNextWave ()
+	getNextWave (): Array<EnemyData>
 	{
 		// enemy groups
 		const grunts = [
@@ -154,21 +154,32 @@ export class EnemySpawner extends Phaser.Plugins.ScenePlugin
 		if (Math.random() < 0.35) {
 			return [
 				...spawners[Math.floor(Math.random() * spawners.length)]
-			];
+			].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
 		} else {
 			return [
 				...grunts[Math.floor(Math.random() * grunts.length)],
 				...gruntLeaders[Math.floor(Math.random() * gruntLeaders.length)]
-			]
+			].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
 		}
+	}
+
+	logIncoming ()
+	{
+		const logString: string = this.nextWave.map(data => data.letter).join('');
+
+		EventBus.emit('log', {
+			content: [[`${logString} approaching...`]]
+		});
 	}
 
 	spawn ()
 	{
 		EventBus.emit('spawn', {
-			wave: this.getNextWave(),
+			wave: this.nextWave,
 			position: 0
 		});
+
+		this.nextWave = this.getNextWave();
 	}
 }
 

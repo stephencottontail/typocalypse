@@ -67,16 +67,6 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		return enemies.map((enemy) => enemyData[enemy]);
 	}
 
-	logIncoming ()
-	{
-		// TODO: `this` doesn't know the wave until `Game` calls `spawn()`
-//		const logString: string = this.nextWave.map(data => data.letter).join('');
-//
-//		EventBus.emit('log', {
-//			content: [[`${logString} approaching...`]]
-//		});
-	}
-
 	spawn (wave = this.nextWave, position = 0)
 	{
 		const scene = this.scene as Game;
@@ -199,6 +189,8 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 
 				if (newHealth <= 0) {
 					if (enemy?.ability && enemy.ability.name === 'spawn') {
+						// TODO: default to spawning behind the current position,
+						// pushing enemies backwards
 						this.spawn(this.makeWave(enemy.ability.data), enemy.progress);
 					}
 

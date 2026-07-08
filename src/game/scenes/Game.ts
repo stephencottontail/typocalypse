@@ -50,7 +50,7 @@ export class Game extends Phaser.Scene
 			this.ticksToSpawn--;
 
 			if (this.ticksToSpawn == this.warningTick) {
-				this.enemyManager.logIncoming();
+				this.enemySpawner.logIncoming();
 			}
 
 			if (this.ticksToSpawn == 0) {
