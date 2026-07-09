@@ -117,10 +117,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		const scene = this.scene as Game;
 
 		this._enemyRegistry.forEach((v, k) => {
-			const isFlying = v?.ability !== undefined && v.ability.name === 'flying';
-			const isSaboteur = v?.ability !== undefined && v.ability.name === 'sabotage';
+			//const isFlying = v.ability !== undefined && Object.keys(v.ability).includes('flying');
+			const isFlying = v.ability !== undefined && v.ability.flying === true;
+			const isSaboteur = v.ability !== undefined && v.ability.sabotage === true;
+			const increment = v.ability !== undefined && v.ability.runner === true ? 2 : 1;
 			const sequence = isFlying ? scene.flyingSequence : scene.mapSequence;
-			const increment = v?.ability !== undefined && v.ability.name === 'runner' ? 2 : 1;
 			const nextStep = Math.min(sequence.length, v.progress + increment);
 
 			if (isSaboteur) {
@@ -174,7 +175,7 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 			const enemy = registry.get(id);
 			
 			if (enemy !== undefined) {
-				if (enemy?.ability && enemy.ability.name === 'flying' && ! canHitFlying.includes(key)) {
+				if (enemy?.ability && Object.keys(enemy.ability).includes('flying') && ! canHitFlying.includes(key)) {
 					console.log(`weapon ${key} cannot hit flying enemies`);
 					return;
 				}
@@ -190,11 +191,11 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 				if (newHealth <= 0) {
 					this.remove(enemy);
 
-					if (enemy?.ability && enemy.ability.name === 'spawn') {
+					if (enemy?.ability && enemy.ability.spawn) {
 						const currentCount = this.getEnemyCount();
-						const repositionAmount = Math.min(enemy.ability.data.length, enemy.progress - currentCount);
+						const repositionAmount = Math.min(enemy.ability.spawn.length, enemy.progress - currentCount);
 						this.reposition(repositionAmount, this.scene.mapSequence);
-						this.spawn(this.makeWave(enemy.ability.data), enemy.progress - repositionAmount);
+						this.spawn(this.makeWave(enemy.ability.spawn), enemy.progress - repositionAmount);
 					}
 				} else {
 					registry.set(enemy.id, {
