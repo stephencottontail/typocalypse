@@ -74,6 +74,8 @@ export class EnemySpawner extends Phaser.Plugins.ScenePlugin
 		];
 		const specialWaves = [
 			[this.SPAWNER + 8],
+			[this.SPAWNER + 8],
+			[this.SPAWNER + 8],
 			[this.SPAWNER + 8]
 		];
 
@@ -99,10 +101,10 @@ export class EnemySpawner extends Phaser.Plugins.ScenePlugin
 		}
 
 		if (this.waveCounter % 12 === 0) {
-			const choice = Math.max(4, Math.floor(this.waveCounter / 12));
+			const choice = Math.min(4, Math.floor(this.waveCounter / 12));
 
 			this.waveCounter++;
-			return specialWaves[choice].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
+			return specialWaves[choice - 1].map((enemy) => enemyData[enemy + baseTier + tierAdjustment]);
 		}
 
 		if (this.waveCounter % 2 === 0) {
