@@ -27,7 +27,6 @@ class FiringState extends WeaponState<'firing'>
 	}
 	exit () {}
 }
-
 export class Sword extends Weapon
 {
 	constructor (scene: Game, color: number, frame: number)

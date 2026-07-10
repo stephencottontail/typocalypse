@@ -27,7 +27,6 @@ export type WeaponHeatArgs = {
 	heat: number;
 }
 
-// TODO: replace with special type
 export type DeployArgs = {
 	key: 'turret' | 'sword' | 'flame' | 'sniper';
 	location: string;
@@ -41,7 +40,7 @@ export type VentArgs = {
 	key: 'turret' | 'sword' | 'flame' | 'sniper';
 }
 
-export type WeaponArray = {
+export type SabotageArgs = {
 	key: Array<'turret' | 'sword' | 'flame' | 'sniper'>;
 }
 
@@ -60,7 +59,7 @@ interface EventMap {
 	'deploy': (args: DeployArgs) => void;
 	'recall': (args: RecallArgs) => void;
 	'vent': (args: VentArgs) => void;
-	'sabotage': (args: WeaponArray) => void;
+	'sabotage': (args: SabotageArgs) => void;
 	'clear-sabotage': () => void;
 	'damage': (args: WeaponDamageArgs) => void;
 	'load-primary': (args: Record<string, string[]>) => void;

@@ -6,7 +6,7 @@ type AbilityMap = {
 	spawn: Array<number>; // or number[] if length doesn't matter
 	flying: boolean;
 	sabotage: boolean;
-	heat: number;
+	shield: number;
 	runner: boolean;
 };
 
@@ -33,15 +33,15 @@ export type EnemyRecord = {
 // calculations for each group
 export const enemyData: Array<EnemyData> = [
 	// GRUNTS = 0
-	{ frame: getSpriteByPosition([6, 2]), letter: 'b', color: ENEMY_COLOR_1, health: 3, ability: { heat: 1 } },
+	{ frame: getSpriteByPosition([6, 2]), letter: 'b', color: ENEMY_COLOR_1, health: 3 },
 	{ frame: getSpriteByPosition([6, 2]), letter: 'b', color: ENEMY_COLOR_2, health: 4 },
 	{ frame: getSpriteByPosition([6, 2]), letter: 'b', color: ENEMY_COLOR_3, health: 5 },
 	{ frame: getSpriteByPosition([6, 2]), letter: 'b', color: ENEMY_COLOR_4, health: 6 },
 	// LEADERS = 4
-	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_1, health: 5, ability: { heat: 0.45 } },
-	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_2, health: 5, ability: { heat: 0.45 } },
-	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_3, health: 6, ability: { heat: 0.65 } },
-	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_4, health: 7, ability: { heat: 0.65 } },
+	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_1, health: 5 },
+	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_2, health: 5 },
+	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_3, health: 6 },
+	{ frame: getSpriteByPosition([4, 2]), letter: 'B', color: ENEMY_COLOR_4, health: 7 },
 	// SPAWNERS = 8
 	{ frame: getSpriteByPosition([6, 7]), letter: 'g', color: ENEMY_COLOR_2, health: 2 },
 	{ frame: getSpriteByPosition([6, 7]), letter: 'g', color: ENEMY_COLOR_2, health: 2 },
@@ -68,10 +68,10 @@ export const enemyData: Array<EnemyData> = [
 	{ frame: getSpriteByPosition([7, 0]), letter: 'p', color: ENEMY_COLOR_2, health: 4, ability: { flying: true } },
 	{ frame: getSpriteByPosition([7, 0]), letter: 'p', color: ENEMY_COLOR_3, health: 5, ability: { flying: true } },
 	// FLYING LEADERS = 28
-	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_1, health: 5, ability: { flying: true, heat: 0.35 } },
-	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_2, health: 6, ability: { flying: true, heat: 0.35 } },
-	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_2, health: 6, ability: { flying: true, heat: 0.35 } },
-	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_3, health: 7, ability: { flying: true, heat: 0.45 } },
+	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_1, health: 5, ability: { flying: true } },
+	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_2, health: 6, ability: { flying: true } },
+	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_2, health: 6, ability: { flying: true } },
+	{ frame: getSpriteByPosition([5, 0]), letter: 'P', color: ENEMY_COLOR_3, health: 7, ability: { flying: true } },
 	// RUNNERS = 32
 	{ frame: getSpriteByPosition([6, 10]), letter: 'j', color: ENEMY_COLOR_2, health: 1, ability: { runner: true } },
 	{ frame: getSpriteByPosition([6, 10]), letter: 'j', color: ENEMY_COLOR_2, health: 1, ability: { runner: true } },
