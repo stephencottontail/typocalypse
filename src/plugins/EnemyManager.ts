@@ -4,6 +4,7 @@ import { GREEN, RED, towers } from '../constants';
 import { type EnemyData, type EnemyRecord, enemyData } from '../data/enemyData';
 import { Game } from '../game/scenes/Game';
 import { EnemySpawner } from '../plugins';
+import { type Weapons } from '../types';
 import { encodePositionToInteger, encodeRangeToIntegers } from '../utils';
 
 export class EnemyManager extends Phaser.Plugins.ScenePlugin
@@ -117,29 +118,32 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 		const scene = this.scene as Game;
 
 		this._enemyRegistry.forEach((v, k) => {
-			//const isFlying = v.ability !== undefined && Object.keys(v.ability).includes('flying');
+			const ability = v.ability ?? undefined;
+			// TODO: could probably elimiate these variables
 			const isFlying = v.ability !== undefined && v.ability.flying === true;
 			const isSaboteur = v.ability !== undefined && v.ability.sabotage === true;
 			const increment = v.ability !== undefined && v.ability.runner === true ? 2 : 1;
 			const sequence = isFlying ? scene.flyingSequence : scene.mapSequence;
 			const nextStep = Math.min(sequence.length, v.progress + increment);
 
-			if (isSaboteur) {
-				const range = [
-					[-1, -1], [0, -1], [+1, -1],
-					[-1, +0], [0, 0], [+1, 0],
-					[-1, +1], [0, +1], [+1, +1]
-				];
-				const affectedTiles = encodeRangeToIntegers(range, sequence[v.progress]);
-				let affectedWeapons = [];
+			if (ability?.heat && Math.random() < ability.heat) {
+				const weapons = this.getAffectedWeapons(sequence[v.progress]);
 
-				for (const [key, value] of this.towerLocations) {
-					const weapon = scene.weaponManager.getWeapon(key);
+				if (weapons.length !== 0) {
+					weapons.forEach((key) => {
+						const weapon = this.scene.weaponManager.getWeapon(key);
 
-					if (affectedTiles.has(value) && weapon.isSabotaged == false) {
-						affectedWeapons.push(key);
-					}
+						// TODO: works but we now need a utility function to handle heat
+						weapon.heat += 10;
+					});
 				}
+			}
+
+			if (isSaboteur) {
+				const weapons = this.getAffectedWeapons(sequence[v.progress]);
+				const affectedWeapons = weapons.filter((weapon) => {
+					return this.scene.weaponManager.getWeapon(weapon).isSabotaged === false;
+				});
 
 				if (affectedWeapons.length !== 0) {
 					EventBus.emit('sabotage', { key: affectedWeapons });
@@ -252,6 +256,25 @@ export class EnemyManager extends Phaser.Plugins.ScenePlugin
 	getEnemyCount ()
 	{
 		return this._enemyRegistry.size;
+	}
+
+	getAffectedWeapons (position: Phaser.Types.Math.Vector2Like): Array<Weapons>
+	{
+		const range = [
+			[-1, -1], [0, -1], [+1, -1],
+			[-1, +0], [0, 0], [+1, 0],
+			[-1, +1], [0, +1], [+1, +1]
+		];
+		const affectedTiles = encodeRangeToIntegers(range, position);
+		const affectedWeapons: Array<Weapons> = [];
+
+		for (const [key, value] of this.towerLocations) {
+			if (affectedTiles.has(value)) {
+				affectedWeapons.push(key);
+			}
+		}
+
+		return affectedWeapons;
 	}
 }
 

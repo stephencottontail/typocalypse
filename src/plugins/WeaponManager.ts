@@ -3,8 +3,8 @@ import { type DeployArgs, type VentArgs, type RecallArgs, type SabotageArgs, Eve
 import { Weapon } from '../classes';
 import { FAIL, towers } from '../constants';
 import { Game } from '../game/scenes/Game';
+import { type Weapons } from '../types';
 
-type Weapons = 'turret' | 'sword' | 'flame' | 'sniper';
 type WeaponMap = Record<Weapons, Weapon>;
 
 export class WeaponManager extends Phaser.Plugins.ScenePlugin
